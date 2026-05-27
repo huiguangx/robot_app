@@ -1,0 +1,440 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_zh.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('zh'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Robot Controller'**
+  String get appTitle;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Login'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unregistered numbers will create an account automatically'**
+  String get loginSubtitle;
+
+  /// No description provided for @phoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter phone number'**
+  String get phoneHint;
+
+  /// No description provided for @codeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification code'**
+  String get codeHint;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get code'**
+  String get sendCode;
+
+  /// No description provided for @codeCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String codeCountdown(int seconds);
+
+  /// No description provided for @loginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get loginButton;
+
+  /// No description provided for @skipLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip login'**
+  String get skipLogin;
+
+  /// No description provided for @homeReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get homeReady;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'EN'**
+  String get languageLabel;
+
+  /// No description provided for @onboardingStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet your robot'**
+  String get onboardingStep1Title;
+
+  /// No description provided for @onboardingStep1Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the robot on a flat surface and power it on.'**
+  String get onboardingStep1Hint;
+
+  /// No description provided for @onboardingStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare to connect'**
+  String get onboardingStep2Title;
+
+  /// No description provided for @onboardingStep2Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Make sure Bluetooth is enabled on your phone.'**
+  String get onboardingStep2Hint;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start connecting'**
+  String get onboardingStart;
+
+  /// No description provided for @onboardingSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// No description provided for @stepIndicator.
+  ///
+  /// In en, this message translates to:
+  /// **'{current}/{total}'**
+  String stepIndicator(int current, int total);
+
+  /// No description provided for @bluetoothTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Robot'**
+  String get bluetoothTitle;
+
+  /// No description provided for @bluetoothScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching for nearby robots…'**
+  String get bluetoothScanning;
+
+  /// No description provided for @bluetoothFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Robot found'**
+  String get bluetoothFound;
+
+  /// No description provided for @bluetoothPair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get bluetoothPair;
+
+  /// No description provided for @bluetoothPairing.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing…'**
+  String get bluetoothPairing;
+
+  /// No description provided for @bluetoothPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired successfully'**
+  String get bluetoothPaired;
+
+  /// No description provided for @bluetoothPowerOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Power on robot'**
+  String get bluetoothPowerOn;
+
+  /// No description provided for @bluetoothPoweringOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Powering on…'**
+  String get bluetoothPoweringOn;
+
+  /// No description provided for @bluetoothPoweredOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Robot powered on'**
+  String get bluetoothPoweredOn;
+
+  /// No description provided for @bluetoothContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Wi-Fi'**
+  String get bluetoothContinue;
+
+  /// No description provided for @wifiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure Wi-Fi'**
+  String get wifiTitle;
+
+  /// No description provided for @wifiSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send Wi-Fi credentials to your robot'**
+  String get wifiSubtitle;
+
+  /// No description provided for @wifiSsidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi name (SSID)'**
+  String get wifiSsidHint;
+
+  /// No description provided for @wifiPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi password'**
+  String get wifiPasswordHint;
+
+  /// No description provided for @wifiSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to robot'**
+  String get wifiSubmit;
+
+  /// No description provided for @wifiSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending to robot…'**
+  String get wifiSending;
+
+  /// No description provided for @wifiSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Robot is online'**
+  String get wifiSuccess;
+
+  /// No description provided for @wifiFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter app'**
+  String get wifiFinish;
+
+  /// No description provided for @wifiSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip Wi-Fi setup'**
+  String get wifiSkip;
+
+  /// No description provided for @controllerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Controller'**
+  String get controllerTitle;
+
+  /// No description provided for @controllerRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get controllerRotate;
+
+  /// No description provided for @controllerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap and hold to drive'**
+  String get controllerSubtitle;
+
+  /// No description provided for @controllerStatusIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Idle'**
+  String get controllerStatusIdle;
+
+  /// No description provided for @controllerStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated'**
+  String get controllerStatusOffline;
+
+  /// No description provided for @dirUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Up'**
+  String get dirUp;
+
+  /// No description provided for @dirDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get dirDown;
+
+  /// No description provided for @dirLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get dirLeft;
+
+  /// No description provided for @dirRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get dirRight;
+
+  /// No description provided for @actionEStop.
+  ///
+  /// In en, this message translates to:
+  /// **'E-Stop'**
+  String get actionEStop;
+
+  /// No description provided for @actionHorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Horn'**
+  String get actionHorn;
+
+  /// No description provided for @actionLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get actionLight;
+
+  /// No description provided for @actionPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get actionPhoto;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'zh'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'zh':
+      return AppLocalizationsZh();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

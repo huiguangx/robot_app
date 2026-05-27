@@ -1,0 +1,167 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Chinese (`zh`).
+class AppLocalizationsZh extends AppLocalizations {
+  AppLocalizationsZh([String locale = 'zh']) : super(locale);
+
+  @override
+  String get appTitle => '机器人控制器';
+
+  @override
+  String get loginTitle => '手机号登录';
+
+  @override
+  String get loginSubtitle => '未注册的手机号将自动创建账号';
+
+  @override
+  String get phoneHint => '请输入手机号';
+
+  @override
+  String get codeHint => '验证码';
+
+  @override
+  String get sendCode => '获取验证码';
+
+  @override
+  String codeCountdown(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get loginButton => '登录';
+
+  @override
+  String get skipLogin => '跳过登录';
+
+  @override
+  String get homeReady => '就绪';
+
+  @override
+  String get languageLabel => '中';
+
+  @override
+  String get onboardingStep1Title => '认识你的机器人';
+
+  @override
+  String get onboardingStep1Hint => '将机器人放在平整表面并开机。';
+
+  @override
+  String get onboardingStep2Title => '准备连接';
+
+  @override
+  String get onboardingStep2Hint => '请确保手机已开启蓝牙。';
+
+  @override
+  String get onboardingNext => '下一步';
+
+  @override
+  String get onboardingStart => '开始连接';
+
+  @override
+  String get onboardingSkip => '跳过';
+
+  @override
+  String stepIndicator(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get bluetoothTitle => '连接机器人';
+
+  @override
+  String get bluetoothScanning => '正在搜索附近的机器人…';
+
+  @override
+  String get bluetoothFound => '已发现机器人';
+
+  @override
+  String get bluetoothPair => '配对';
+
+  @override
+  String get bluetoothPairing => '配对中…';
+
+  @override
+  String get bluetoothPaired => '配对成功';
+
+  @override
+  String get bluetoothPowerOn => '上电';
+
+  @override
+  String get bluetoothPoweringOn => '上电中…';
+
+  @override
+  String get bluetoothPoweredOn => '机器人已上电';
+
+  @override
+  String get bluetoothContinue => '配置网络';
+
+  @override
+  String get wifiTitle => '配置 Wi-Fi';
+
+  @override
+  String get wifiSubtitle => '向机器人发送 Wi-Fi 凭据';
+
+  @override
+  String get wifiSsidHint => 'Wi-Fi 名称 (SSID)';
+
+  @override
+  String get wifiPasswordHint => 'Wi-Fi 密码';
+
+  @override
+  String get wifiSubmit => '发送到机器人';
+
+  @override
+  String get wifiSending => '正在发送到机器人…';
+
+  @override
+  String get wifiSuccess => '机器人已上线';
+
+  @override
+  String get wifiFinish => '进入应用';
+
+  @override
+  String get wifiSkip => '跳过配网';
+
+  @override
+  String get controllerTitle => '控制器';
+
+  @override
+  String get controllerRotate => '切换方向';
+
+  @override
+  String get controllerSubtitle => '按住方向键操控';
+
+  @override
+  String get controllerStatusIdle => '待机';
+
+  @override
+  String get controllerStatusOffline => '模拟模式';
+
+  @override
+  String get dirUp => '上';
+
+  @override
+  String get dirDown => '下';
+
+  @override
+  String get dirLeft => '左';
+
+  @override
+  String get dirRight => '右';
+
+  @override
+  String get actionEStop => '急停';
+
+  @override
+  String get actionHorn => '喇叭';
+
+  @override
+  String get actionLight => '灯光';
+
+  @override
+  String get actionPhoto => '拍照';
+}

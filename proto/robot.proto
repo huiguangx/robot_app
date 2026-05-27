@@ -1,0 +1,82 @@
+syntax = "proto3";
+package robot;
+
+option java_package = "com.robot.grpc";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+// Robot control and configuration service
+service RobotService {
+  // Send Wi-Fi credentials to robot
+  rpc ConfigureWifi(WifiConfigRequest) returns (WifiConfigResponse);
+
+  // Send a movement/action command
+  rpc SendCommand(CommandRequest) returns (CommandResponse);
+
+  // Stream robot status updates (battery, joints, connectivity)
+  rpc WatchStatus(google.protobuf.Empty) returns (stream RobotStatus);
+
+  // Get robot info (model, firmware version, etc.)
+  rpc GetRobotInfo(google.protobuf.Empty) returns (RobotInfo);
+}
+
+// Wi-Fi configuration
+message WifiConfigRequest {
+  string ssid = 1;
+  string password = 2;
+}
+
+message WifiConfigResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// Control commands
+message CommandRequest {
+  CommandType type = 1;
+  repeated double parameters = 2;
+}
+
+enum CommandType {
+  COMMAND_TYPE_UNSPECIFIED = 0;
+  MOVE_FORWARD = 1;
+  MOVE_BACKWARD = 2;
+  TURN_LEFT = 3;
+  TURN_RIGHT = 4;
+  STOP = 5;
+  CUSTOM_ACTION = 6;
+}
+
+message CommandResponse {
+  bool accepted = 1;
+  string message = 2;
+}
+
+// Robot status (streamed)
+message RobotStatus {
+  double battery_percent = 1;
+  ConnectionState connection_state = 2;
+  google.protobuf.Timestamp timestamp = 3;
+  repeated JointState joints = 4;
+}
+
+enum ConnectionState {
+  CONNECTION_STATE_UNSPECIFIED = 0;
+  CONNECTED = 1;
+  DISCONNECTED = 2;
+  RECONNECTING = 3;
+}
+
+message JointState {
+  string name = 1;
+  double angle = 2;
+  double velocity = 3;
+}
+
+// Robot info
+message RobotInfo {
+  string model = 1;
+  string firmware_version = 2;
+  string serial_number = 3;
+}

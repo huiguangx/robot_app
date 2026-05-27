@@ -1,0 +1,33 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Commands
+
+- `flutter pub get` — fetch dependencies
+- `flutter run` — run on the default device (add `-d <device>` to pick one)
+- `flutter analyze` — static analysis (uses `flutter_lints` via `analysis_options.yaml`)
+- `flutter test` — run the full test suite
+- `flutter test test/widget_test.dart --plain-name "<name>"` — run a single test
+- `make proto` — regenerate Dart gRPC code from `proto/*.proto` into `lib/generated/`. Requires `protoc` and the `protoc-gen-dart` plugin at `$HOME/.pub-cache/bin/protoc-gen-dart` (`dart pub global activate protoc_plugin`).
+- `make clean` — wipe `lib/generated/`
+- l10n is generated automatically by Flutter on build/run because `pubspec.yaml` has `generate: true`. Config lives in `l10n.yaml`; ARB sources in `lib/l10n/app_*.arb`.
+
+## Architecture
+
+**Feature-based MVVM with Provider.** All UI code lives in `lib/features/<feature>/ui/` as a pair: `<feature>_screen.dart` (View, usually a `StatelessWidget` that wraps its body in a `ChangeNotifierProvider` for the local VM) and `<feature>_view_model.dart` (extends `BaseViewModel`). Views read state with `context.watch<VM>()`.
+
+**`BaseViewModel`** (`lib/shared/utils/base_view_model.dart`) is a `ChangeNotifier` with shared `isLoading` / `error` state via protected `setLoading` / `setError`. Feature VMs add their own state on top.
+
+**Routing** is `go_router` configured statically in `lib/config/routing.dart` (`AppRouter.config`). `initialLocation` is `/login`. Routes are flat: `/login`, `/onboarding`, `/bluetooth`, `/wifi-setup`, `/`. Navigation uses `context.go(...)`.
+
+**Dependency injection** happens once in `lib/main.dart` via `MultiProvider`:
+- `LocaleController` (ChangeNotifier) — app-wide `Locale` override read by `MyApp` to drive `MaterialApp.router.locale`.
+- `GrpcService` — long-lived, lazy `ClientChannel` to `localhost:50051` (insecure). Inject this, not channels directly.
+- `RobotRepository` — wraps `GrpcService.robotClient` and is what feature VMs depend on.
+
+**gRPC layer.** Proto schema is `proto/robot.proto` (RobotService: `ConfigureWifi`, `SendCommand`, `WatchStatus` stream, `GetRobotInfo`). Generated code in `lib/generated/` is committed and regenerated via `make proto`. `RobotRepository` mixes in `RpcErrorHandler.safeCall` (`lib/data/services/rpc_result.dart`), which converts unary RPCs into a sealed `RpcResult<T>` (`RpcSuccess` / `RpcFailure`). Streaming RPCs (e.g. `watchStatus`) bypass `safeCall` and surface raw streams. VMs that take a `RobotRepository?` should treat `null` as "no backend, simulate" — see `WifiSetupViewModel`.
+
+**Localization.** Two locales: `en`, `zh`. Access strings via `context.l10n` (extension in `lib/shared/utils/l10n_extension.dart`) which returns `AppLocalizations`. When a model needs to expose localized text without depending on `BuildContext` (e.g. `OnboardingStep`), store `String Function(AppLocalizations)` callbacks instead of raw strings.
+
+**`flutter_architecture_samples/`** is a vendored copy of an external reference repo (Brian Egan's Flutter architecture samples). It is **not** part of this app — do not edit it, run its tests, or treat its patterns as authoritative for this project.
