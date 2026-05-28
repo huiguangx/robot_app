@@ -49,5 +49,20 @@
   "actionEStop": "急停",
   "actionHorn": "喇叭",
   "actionLight": "灯光",
-  "actionPhoto": "拍照"
+  "actionPhoto": "拍照",
+  "blocksTitle": "动作编排",
+  "blocksClear": "清空",
+  "blocksRun": "运行",
+  "blocksJsonPreview": "JSON 预览",
+  "blockCatRobot": "机器人",
+  "blockCatLogic": "逻辑",
+  "blockCatLoops": "循环",
+  "blockCatMath": "数学",
+  "blockCatVariables": "变量",
+  "blockMoveForward": "前进 %1 毫秒",
+  "blockMoveBackward": "后退 %1 毫秒",
+  "blockTurnLeft": "左转 %1 度",
+  "blockTurnRight": "右转 %1 度",
+  "blockStop": "停止",
+  "blockWait": "等待 %1 毫秒"
 }

@@ -60,5 +60,20 @@
   "actionEStop": "E-Stop",
   "actionHorn": "Horn",
   "actionLight": "Light",
-  "actionPhoto": "Photo"
+  "actionPhoto": "Photo",
+  "blocksTitle": "Action Editor",
+  "blocksClear": "Clear",
+  "blocksRun": "Run",
+  "blocksJsonPreview": "JSON preview",
+  "blockCatRobot": "Robot",
+  "blockCatLogic": "Logic",
+  "blockCatLoops": "Loops",
+  "blockCatMath": "Math",
+  "blockCatVariables": "Variables",
+  "blockMoveForward": "Move forward %1 ms",
+  "blockMoveBackward": "Move backward %1 ms",
+  "blockTurnLeft": "Turn left %1°",
+  "blockTurnRight": "Turn right %1°",
+  "blockStop": "Stop",
+  "blockWait": "Wait %1 ms"
 }

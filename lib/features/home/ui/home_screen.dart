@@ -26,7 +26,7 @@ class HomeScreen extends StatelessWidget {
               button: true,
               label: l10n.controllerTitle,
               child: InkResponse(
-                onTap: () => context.go('/controller'),
+                onTap: () => context.push('/controller'),
                 radius: 80,
                 child: const Padding(
                   padding: EdgeInsets.all(12),
@@ -37,6 +37,24 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               l10n.controllerTitle,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 32),
+            Semantics(
+              button: true,
+              label: l10n.blocksTitle,
+              child: InkResponse(
+                onTap: () => context.push('/blocks'),
+                radius: 80,
+                child: const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Icon(Icons.extension, size: 96),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.blocksTitle,
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ],

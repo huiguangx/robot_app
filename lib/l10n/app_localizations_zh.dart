@@ -164,4 +164,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get actionPhoto => '拍照';
+
+  @override
+  String get blocksTitle => '动作编排';
+
+  @override
+  String get blocksClear => '清空';
+
+  @override
+  String get blocksRun => '运行';
+
+  @override
+  String get blocksJsonPreview => 'JSON 预览';
+
+  @override
+  String get blockCatRobot => '机器人';
+
+  @override
+  String get blockCatLogic => '逻辑';
+
+  @override
+  String get blockCatLoops => '循环';
+
+  @override
+  String get blockCatMath => '数学';
+
+  @override
+  String get blockCatVariables => '变量';
+
+  @override
+  String get blockMoveForward => '前进 %1 毫秒';
+
+  @override
+  String get blockMoveBackward => '后退 %1 毫秒';
+
+  @override
+  String get blockTurnLeft => '左转 %1 度';
+
+  @override
+  String get blockTurnRight => '右转 %1 度';
+
+  @override
+  String get blockStop => '停止';
+
+  @override
+  String get blockWait => '等待 %1 毫秒';
 }

@@ -167,4 +167,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get actionPhoto => 'Photo';
+
+  @override
+  String get blocksTitle => 'Action Editor';
+
+  @override
+  String get blocksClear => 'Clear';
+
+  @override
+  String get blocksRun => 'Run';
+
+  @override
+  String get blocksJsonPreview => 'JSON preview';
+
+  @override
+  String get blockCatRobot => 'Robot';
+
+  @override
+  String get blockCatLogic => 'Logic';
+
+  @override
+  String get blockCatLoops => 'Loops';
+
+  @override
+  String get blockCatMath => 'Math';
+
+  @override
+  String get blockCatVariables => 'Variables';
+
+  @override
+  String get blockMoveForward => 'Move forward %1 ms';
+
+  @override
+  String get blockMoveBackward => 'Move backward %1 ms';
+
+  @override
+  String get blockTurnLeft => 'Turn left %1°';
+
+  @override
+  String get blockTurnRight => 'Turn right %1°';
+
+  @override
+  String get blockStop => 'Stop';
+
+  @override
+  String get blockWait => 'Wait %1 ms';
 }

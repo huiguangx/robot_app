@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'app.dart';
 import 'data/repositories/robot_repository.dart';
 import 'data/services/grpc_service.dart';
+import 'features/blocks/ui/blocks_view_model.dart';
 import 'shared/locale/locale_controller.dart';
 
 void main() {
@@ -14,6 +15,7 @@ void main() {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LocaleController()),
+        ChangeNotifierProvider(create: (_) => BlocksViewModel()),
         Provider.value(value: grpcService),
         Provider.value(value: robotRepository),
       ],

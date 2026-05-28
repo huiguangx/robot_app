@@ -403,6 +403,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo'**
   String get actionPhoto;
+
+  /// No description provided for @blocksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Action Editor'**
+  String get blocksTitle;
+
+  /// No description provided for @blocksClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get blocksClear;
+
+  /// No description provided for @blocksRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get blocksRun;
+
+  /// No description provided for @blocksJsonPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON preview'**
+  String get blocksJsonPreview;
+
+  /// No description provided for @blockCatRobot.
+  ///
+  /// In en, this message translates to:
+  /// **'Robot'**
+  String get blockCatRobot;
+
+  /// No description provided for @blockCatLogic.
+  ///
+  /// In en, this message translates to:
+  /// **'Logic'**
+  String get blockCatLogic;
+
+  /// No description provided for @blockCatLoops.
+  ///
+  /// In en, this message translates to:
+  /// **'Loops'**
+  String get blockCatLoops;
+
+  /// No description provided for @blockCatMath.
+  ///
+  /// In en, this message translates to:
+  /// **'Math'**
+  String get blockCatMath;
+
+  /// No description provided for @blockCatVariables.
+  ///
+  /// In en, this message translates to:
+  /// **'Variables'**
+  String get blockCatVariables;
+
+  /// No description provided for @blockMoveForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Move forward %1 ms'**
+  String get blockMoveForward;
+
+  /// No description provided for @blockMoveBackward.
+  ///
+  /// In en, this message translates to:
+  /// **'Move backward %1 ms'**
+  String get blockMoveBackward;
+
+  /// No description provided for @blockTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left %1°'**
+  String get blockTurnLeft;
+
+  /// No description provided for @blockTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right %1°'**
+  String get blockTurnRight;
+
+  /// No description provided for @blockStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get blockStop;
+
+  /// No description provided for @blockWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait %1 ms'**
+  String get blockWait;
 }
 
 class _AppLocalizationsDelegate
