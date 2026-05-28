@@ -6,29 +6,18 @@ enum MoveDirection { up, down, left, right }
 
 enum ActionButton { eStop, horn, light, photo }
 
-enum ControllerLayout { landscape, portrait }
-
 class ControllerViewModel extends BaseViewModel {
   final RobotRepository? _repository;
 
-  ControllerLayout _layout = ControllerLayout.landscape;
   MoveDirection? _activeDir;
   ActionButton? _flashing;
 
   ControllerViewModel({RobotRepository? repository})
       : _repository = repository; // ignore: prefer_initializing_formals
 
-  ControllerLayout get layout => _layout;
   MoveDirection? get activeDir => _activeDir;
   ActionButton? get flashing => _flashing;
   bool get isSimulated => _repository == null;
-
-  void toggleLayout() {
-    _layout = _layout == ControllerLayout.landscape
-        ? ControllerLayout.portrait
-        : ControllerLayout.landscape;
-    notifyListeners();
-  }
 
   void onStickMove(MoveDirection? bucket) {
     if (_activeDir == bucket) return;

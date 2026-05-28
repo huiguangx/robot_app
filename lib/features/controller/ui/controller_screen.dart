@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -39,22 +40,41 @@ class _ControllerBody extends StatefulWidget {
   State<_ControllerBody> createState() => _ControllerBodyState();
 }
 
-class _ControllerBodyState extends State<_ControllerBody> {
+class _ControllerBodyState extends State<_ControllerBody>
+    with WidgetsBindingObserver {
+  bool _exiting = false;
+  Completer<void>? _portraitSettled;
+  Size? _lastSize;
+
   @override
   void initState() {
     super.initState();
-    _applyOrientation(context.read<ControllerViewModel>().layout);
+    WidgetsBinding.instance.addObserver(this);
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
   }
 
   @override
   void dispose() {
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    WidgetsBinding.instance.removeObserver(this);
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
     super.dispose();
   }
 
-  void _applyOrientation(ControllerLayout layout) {
+  @override
+  void didChangeMetrics() {
+    final size = WidgetsBinding.instance.platformDispatcher.views.first
+        .physicalSize;
+    if (_lastSize != null && size != _lastSize) {
+      // Orientation just settled — width/height swapped.
+      _portraitSettled?.complete();
+      _portraitSettled = null;
+    }
+    _lastSize = size;
+  }
+
+  void _toggleOrientation(Orientation current) {
     SystemChrome.setPreferredOrientations(
-      layout == ControllerLayout.landscape
+      current == Orientation.portrait
           ? const [
               DeviceOrientation.landscapeLeft,
               DeviceOrientation.landscapeRight,
@@ -63,43 +83,79 @@ class _ControllerBodyState extends State<_ControllerBody> {
     );
   }
 
+  Future<void> _exit() async {
+    if (_exiting) return;
+    final isLandscape = MediaQuery.of(context).orientation ==
+        Orientation.landscape;
+    setState(() => _exiting = true);
+
+    if (isLandscape) {
+      _lastSize = WidgetsBinding.instance.platformDispatcher.views.first
+          .physicalSize;
+      _portraitSettled = Completer<void>();
+      SystemChrome.setPreferredOrientations(
+          const [DeviceOrientation.portraitUp]);
+      // Wait for the system rotation to actually finish, with a safety cap.
+      await Future.any([
+        _portraitSettled!.future,
+        Future<void>.delayed(const Duration(milliseconds: 700)),
+      ]);
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).maybePop();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<ControllerViewModel>();
     final l10n = context.l10n;
 
-    // Re-apply when the user toggles (physical rotate on mobile, no-op on web).
-    _applyOrientation(vm.layout);
-
-    return Scaffold(
-      backgroundColor: const Color(0xFF0E1014),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            const Positioned.fill(child: _BackdropGrid()),
-            if (vm.layout == ControllerLayout.landscape)
-              const _LandscapeLayout()
-            else
-              const _PortraitLayout(),
-            Positioned(
-              top: 8,
-              left: 8,
-              child: IconButton(
-                tooltip: l10n.controllerTitle,
-                icon: const Icon(Icons.arrow_back, color: Colors.white70),
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
-            ),
-            Positioned(
-              top: 8,
-              right: 8,
-              child: IconButton(
-                tooltip: l10n.controllerRotate,
-                icon: const Icon(Icons.screen_rotation, color: Colors.white70),
-                onPressed: vm.toggleLayout,
-              ),
-            ),
-          ],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _exit();
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFF0E1014),
+        body: SafeArea(
+          child: Stack(
+            children: [
+              const Positioned.fill(child: _BackdropGrid()),
+              if (!_exiting)
+                Positioned.fill(
+                  child: OrientationBuilder(
+                    builder: (context, orientation) =>
+                        orientation == Orientation.landscape
+                            ? const _LandscapeLayout()
+                            : const _PortraitLayout(),
+                  ),
+                ),
+              if (!_exiting)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: IconButton(
+                    tooltip: l10n.controllerTitle,
+                    icon: const Icon(Icons.arrow_back, color: Colors.white70),
+                    onPressed: _exit,
+                  ),
+                ),
+              if (!_exiting)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: Builder(
+                    builder: (ctx) => IconButton(
+                      tooltip: l10n.controllerRotate,
+                      icon: const Icon(Icons.screen_rotation,
+                          color: Colors.white70),
+                      onPressed: () =>
+                          _toggleOrientation(MediaQuery.of(ctx).orientation),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -202,10 +258,10 @@ class _LandscapeLayout extends StatelessWidget {
     return LayoutBuilder(builder: (context, c) {
       const edge = 24.0;
       const gap = 16.0;
-      // Use almost the entire short side; leave a little margin top & bottom.
-      final byHeight = c.maxHeight - 72;
+      const maxPad = 260.0;
+      final byHeight = c.maxHeight - 96;
       final byWidth = (c.maxWidth - edge * 2 - gap) / 2;
-      final pad = math.max(180.0, math.min(byHeight, byWidth));
+      final pad = math.min(maxPad, math.min(byHeight, byWidth));
       return Stack(
         children: [
           const Positioned(top: 12, left: 0, right: 0, child: Center(child: _StatusBar())),
@@ -245,34 +301,36 @@ class _PortraitLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<ControllerViewModel>();
     return LayoutBuilder(builder: (context, c) {
-      const hPad = 16.0;
-      // Each pad gets roughly half the available height; cap to width so a
-      // tall phone doesn't make them overflow horizontally.
-      final byHeight = (c.maxHeight - 56 - 32 - 48) / 2;
-      final byWidth = c.maxWidth - hPad * 2;
-      final pad = math.max(180.0, math.min(byHeight, byWidth));
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(hPad, 56, hPad, 32),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            const _StatusBar(),
-            const Spacer(),
-            ActionButtonCluster(
-              size: pad,
-              flashing: vm.flashing,
-              onTap: vm.tapAction,
-            ),
-            const Spacer(),
-            JoystickPad(
+      const edge = 16.0;
+      const gap = 12.0;
+      const bottomInset = 24.0;
+      const maxPad = 200.0;
+      final byWidth = (c.maxWidth - edge * 2 - gap) / 2;
+      final byHeight = c.maxHeight * 0.42;
+      final pad = math.min(maxPad, math.min(byWidth, byHeight));
+      return Stack(
+        children: [
+          const Positioned(top: 12, left: 0, right: 0, child: Center(child: _StatusBar())),
+          Positioned(
+            left: edge,
+            bottom: bottomInset,
+            child: JoystickPad(
               size: pad,
               activeDir: vm.activeDir,
               onMove: vm.onStickMove,
               onRelease: vm.onStickRelease,
             ),
-            const Spacer(),
-          ],
-        ),
+          ),
+          Positioned(
+            right: edge,
+            bottom: bottomInset,
+            child: ActionButtonCluster(
+              size: pad,
+              flashing: vm.flashing,
+              onTap: vm.tapAction,
+            ),
+          ),
+        ],
       );
     });
   }
