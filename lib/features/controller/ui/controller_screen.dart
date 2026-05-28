@@ -43,6 +43,7 @@ class _ControllerBody extends StatefulWidget {
 class _ControllerBodyState extends State<_ControllerBody>
     with WidgetsBindingObserver {
   bool _exiting = false;
+  bool _canPop = false;
   Completer<void>? _portraitSettled;
   Size? _lastSize;
 
@@ -65,7 +66,6 @@ class _ControllerBodyState extends State<_ControllerBody>
     final size = WidgetsBinding.instance.platformDispatcher.views.first
         .physicalSize;
     if (_lastSize != null && size != _lastSize) {
-      // Orientation just settled — width/height swapped.
       _portraitSettled?.complete();
       _portraitSettled = null;
     }
@@ -85,8 +85,8 @@ class _ControllerBodyState extends State<_ControllerBody>
 
   Future<void> _exit() async {
     if (_exiting) return;
-    final isLandscape = MediaQuery.of(context).orientation ==
-        Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     setState(() => _exiting = true);
 
     if (isLandscape) {
@@ -95,7 +95,6 @@ class _ControllerBodyState extends State<_ControllerBody>
       _portraitSettled = Completer<void>();
       SystemChrome.setPreferredOrientations(
           const [DeviceOrientation.portraitUp]);
-      // Wait for the system rotation to actually finish, with a safety cap.
       await Future.any([
         _portraitSettled!.future,
         Future<void>.delayed(const Duration(milliseconds: 700)),
@@ -103,7 +102,10 @@ class _ControllerBodyState extends State<_ControllerBody>
     }
 
     if (!mounted) return;
-    Navigator.of(context).maybePop();
+    setState(() => _canPop = true);
+    // Let PopScope rebuild with canPop=true before we actually pop.
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -111,7 +113,7 @@ class _ControllerBodyState extends State<_ControllerBody>
     final l10n = context.l10n;
 
     return PopScope(
-      canPop: false,
+      canPop: _canPop,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _exit();
       },
