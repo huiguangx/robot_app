@@ -75,7 +75,12 @@ class _BlocksBodyState extends State<_BlocksBody> {
     final types = jsonEncode(
       RobotBlocks.definitions(l10n).map((b) => b['type']).toList(),
     );
+    // BlocklyEditorWidget drops `script` into the page raw — `packages` already
+    // gets <script> tags from html_render.dart's bundled assets, but `script`
+    // does not. Without this wrapper the JSON definitions land as text in the
+    // body and our custom block types never register.
     final injectScript = '''
+<script>
 Blockly.defineBlocksWithJsonArray($defs);
 for (const t of $types) {
   for (const gen of [
@@ -84,6 +89,7 @@ for (const t of $types) {
     if (gen && gen.forBlock) gen.forBlock[t] = () => '';
   }
 }
+</script>
 ''';
 
     return Scaffold(
