@@ -5,12 +5,16 @@ import '../../../l10n/app_localizations.dart';
 /// All block defs follow Blockly's JSON DSL: https://developers.google.com/blockly/guides/create-custom-blocks/define-blocks
 ///
 /// `%1` placeholders in the `message0` field are wired to the `args0` slots.
-/// Block colors loosely match the action-button palette in the controller.
+///
+/// Blocks reference *named styles* (e.g. `robot_motion_blocks`) instead of raw
+/// hex colours so the Zelos renderer can paint the full primary/secondary/
+/// tertiary palette per block. The styles themselves are defined on the theme
+/// in `blocks_screen.dart`.
 abstract final class RobotBlocks {
-  static const _colorMove = 210; // blue
-  static const _colorTurn = 30; // orange
-  static const _colorStop = 0; // red
-  static const _colorTime = 160; // teal
+  static const _styleMove = 'robot_motion_blocks';
+  static const _styleTurn = 'robot_turn_blocks';
+  static const _styleStop = 'robot_stop_blocks';
+  static const _styleWait = 'robot_wait_blocks';
 
   /// Custom block JSON definitions. Pass to `BlocklyOptions.blocks`.
   static List<Map<String, dynamic>> definitions(AppLocalizations l10n) => [
@@ -27,7 +31,7 @@ abstract final class RobotBlocks {
           ],
           'previousStatement': null,
           'nextStatement': null,
-          'colour': _colorMove,
+          'style': _styleMove,
         },
         {
           'type': 'robot_move_backward',
@@ -42,7 +46,7 @@ abstract final class RobotBlocks {
           ],
           'previousStatement': null,
           'nextStatement': null,
-          'colour': _colorMove,
+          'style': _styleMove,
         },
         {
           'type': 'robot_turn_left',
@@ -58,7 +62,7 @@ abstract final class RobotBlocks {
           ],
           'previousStatement': null,
           'nextStatement': null,
-          'colour': _colorTurn,
+          'style': _styleTurn,
         },
         {
           'type': 'robot_turn_right',
@@ -74,14 +78,14 @@ abstract final class RobotBlocks {
           ],
           'previousStatement': null,
           'nextStatement': null,
-          'colour': _colorTurn,
+          'style': _styleTurn,
         },
         {
           'type': 'robot_stop',
           'message0': l10n.blockStop,
           'previousStatement': null,
           'nextStatement': null,
-          'colour': _colorStop,
+          'style': _styleStop,
         },
         {
           'type': 'robot_wait',
@@ -96,7 +100,7 @@ abstract final class RobotBlocks {
           ],
           'previousStatement': null,
           'nextStatement': null,
-          'colour': _colorTime,
+          'style': _styleWait,
         },
       ];
 
@@ -108,7 +112,7 @@ abstract final class RobotBlocks {
           {
             'kind': 'category',
             'name': l10n.blockCatRobot,
-            'colour': '210',
+            'colour': '#4C97FF',
             'contents': [
               {'kind': 'block', 'type': 'robot_move_forward'},
               {'kind': 'block', 'type': 'robot_move_backward'},
@@ -121,7 +125,7 @@ abstract final class RobotBlocks {
           {
             'kind': 'category',
             'name': l10n.blockCatLogic,
-            'colour': '210',
+            'colour': '#FFAB19',
             'contents': [
               {'kind': 'block', 'type': 'controls_if'},
               {'kind': 'block', 'type': 'logic_compare'},
@@ -133,7 +137,7 @@ abstract final class RobotBlocks {
           {
             'kind': 'category',
             'name': l10n.blockCatLoops,
-            'colour': '120',
+            'colour': '#59C059',
             'contents': [
               {'kind': 'block', 'type': 'controls_repeat_ext'},
               {'kind': 'block', 'type': 'controls_whileUntil'},
@@ -143,7 +147,7 @@ abstract final class RobotBlocks {
           {
             'kind': 'category',
             'name': l10n.blockCatMath,
-            'colour': '230',
+            'colour': '#9966FF',
             'contents': [
               {'kind': 'block', 'type': 'math_number'},
               {'kind': 'block', 'type': 'math_arithmetic'},
@@ -153,7 +157,7 @@ abstract final class RobotBlocks {
           {
             'kind': 'category',
             'name': l10n.blockCatVariables,
-            'colour': '330',
+            'colour': '#FF6680',
             'custom': 'VARIABLE',
           },
         ],
