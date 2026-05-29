@@ -100,6 +100,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bluetoothPoweredOn => 'Robot powered on';
 
   @override
+  String get bluetoothScanningHint =>
+      'Bring it close — I\'m listening for its hello';
+
+  @override
+  String get bluetoothFoundHint => 'There you are ✨';
+
+  @override
+  String get bluetoothPairingHint => 'Shaking hands, hold on a sec';
+
+  @override
+  String get bluetoothPairedHint => 'We know each other now';
+
+  @override
+  String get bluetoothPoweringOnHint => 'Waking up — it\'s stretching';
+
+  @override
+  String get bluetoothPoweredOnHint => 'Awake! Let\'s set up wi-fi next';
+
+  @override
+  String get homeGreetingMorning => 'Good morning';
+
+  @override
+  String get homeGreetingAfternoon => 'Good afternoon';
+
+  @override
+  String get homeGreetingEvening => 'Good evening';
+
+  @override
+  String get homeMascotPrompt => 'What feels fun today?';
+
+  @override
+  String get homeStatusOnline => 'Connected';
+
+  @override
+  String get homeStatusSimulated => 'Simulated · not connected';
+
+  @override
+  String get homeCardController => 'Drive';
+
+  @override
+  String get homeCardControllerHint => 'Move it now';
+
+  @override
+  String get homeCardBlocks => 'Blocks';
+
+  @override
+  String get homeCardBlocksHint => 'Plan some moves';
+
+  @override
+  String get wifiSendingHint => 'Whispering wi-fi to your friend...';
+
+  @override
+  String get wifiSuccessHint => 'Got it, all set';
+
+  @override
+  String get wifiRetry => 'Try again';
+
+  @override
   String get bluetoothContinue => 'Configure Wi-Fi';
 
   @override

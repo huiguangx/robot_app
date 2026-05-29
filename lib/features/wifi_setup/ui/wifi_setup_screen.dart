@@ -4,6 +4,10 @@ import 'package:provider/provider.dart';
 
 import '../../../data/repositories/robot_repository.dart';
 import '../../../shared/utils/l10n_extension.dart';
+import '../../../shared/utils/theme_extension.dart';
+import '../../../shared/widgets/mascot_avatar.dart';
+import '../../../shared/widgets/mood_text_field.dart';
+import '../../../shared/widgets/soft_button.dart';
 import 'wifi_setup_view_model.dart';
 
 class WifiSetupScreen extends StatelessWidget {
@@ -27,110 +31,126 @@ class _WifiSetupBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<WifiSetupViewModel>();
     final l10n = context.l10n;
-    final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.wifiTitle)),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
-        child: switch (vm.state) {
-          WifiSetupState.input => _buildForm(context, vm),
-          WifiSetupState.sending => Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  Text(l10n.wifiSending),
-                ],
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 28),
+          child: switch (vm.state) {
+            WifiSetupState.input => _Form(vm: vm),
+            WifiSetupState.sending => _Status(
+                mood: MascotMood.searching,
+                title: l10n.wifiSending,
+                hint: l10n.wifiSendingHint,
               ),
-            ),
-          WifiSetupState.success => Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.check_circle, size: 96, color: Colors.green),
-                  const SizedBox(height: 16),
-                  Text(l10n.wifiSuccess, style: theme.textTheme.titleLarge),
-                  const SizedBox(height: 32),
-                  FilledButton(
-                    onPressed: () => context.go('/'),
-                    child: Text(l10n.wifiFinish),
-                  ),
-                ],
+            WifiSetupState.success => _Status(
+                mood: MascotMood.happy,
+                title: l10n.wifiSuccess,
+                hint: l10n.wifiSuccessHint,
+                action: SoftButton(
+                  label: l10n.wifiFinish,
+                  onPressed: () => context.go('/'),
+                ),
               ),
-            ),
-          WifiSetupState.failed => Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 96, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text(
-                    vm.errorMessage ?? 'Unknown error',
-                    style: theme.textTheme.bodyLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 32),
-                  FilledButton(
-                    onPressed: vm.retry,
-                    child: const Text('Retry'),
-                  ),
-                ],
+            WifiSetupState.failed => _Status(
+                mood: MascotMood.idle,
+                title: vm.errorMessage ?? l10n.wifiSubtitle,
+                hint: l10n.wifiSubtitle,
+                action: SoftButton(
+                  label: l10n.wifiRetry,
+                  onPressed: vm.retry,
+                ),
               ),
-            ),
-        },
+          },
+        ),
       ),
     );
   }
+}
 
-  Widget _buildForm(BuildContext context, WifiSetupViewModel vm) {
+class _Form extends StatelessWidget {
+  const _Form({required this.vm});
+  final WifiSetupViewModel vm;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 48),
-        Text(
-          l10n.wifiSubtitle,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: 32),
-        TextField(
-          decoration: InputDecoration(
-            labelText: l10n.wifiSsidHint,
-            border: const OutlineInputBorder(),
-            prefixIcon: const Icon(Icons.wifi),
+    final colors = context.colors;
+    final t = context.textTheme;
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 24),
+          const Center(child: MascotAvatar(size: MascotSize.medium)),
+          const SizedBox(height: 24),
+          Text(
+            l10n.wifiSubtitle,
+            style: t.bodyLarge?.copyWith(color: colors.textMuted),
           ),
-          onChanged: vm.setSsid,
-        ),
-        const SizedBox(height: 16),
-        TextField(
-          obscureText: true,
-          decoration: InputDecoration(
-            labelText: l10n.wifiPasswordHint,
-            border: const OutlineInputBorder(),
-            prefixIcon: const Icon(Icons.lock_outline),
+          const SizedBox(height: 24),
+          MoodTextField(
+            label: l10n.wifiSsidHint,
+            icon: Icons.wifi_rounded,
+            onChanged: vm.setSsid,
           ),
-          onChanged: vm.setPassword,
-        ),
-        const SizedBox(height: 32),
-        SizedBox(
-          width: double.infinity,
-          height: 48,
-          child: FilledButton(
+          const SizedBox(height: 14),
+          MoodTextField(
+            label: l10n.wifiPasswordHint,
+            icon: Icons.lock_outline_rounded,
+            obscureText: true,
+            onChanged: vm.setPassword,
+          ),
+          const SizedBox(height: 32),
+          SoftButton(
+            label: l10n.wifiSubmit,
             onPressed: vm.canSubmit ? vm.submit : null,
-            child: Text(l10n.wifiSubmit),
           ),
-        ),
+          const SizedBox(height: 8),
+          Center(
+            child: TextButton(
+              onPressed: () => context.go('/'),
+              child: Text(l10n.wifiSkip),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Status extends StatelessWidget {
+  const _Status({
+    required this.mood,
+    required this.title,
+    required this.hint,
+    this.action,
+  });
+  final MascotMood mood;
+  final String title;
+  final String hint;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final t = context.textTheme;
+    return Column(
+      children: [
+        const Spacer(),
+        MascotAvatar(mood: mood, size: MascotSize.large),
+        const SizedBox(height: 28),
+        Text(title, style: t.titleLarge, textAlign: TextAlign.center),
         const SizedBox(height: 8),
-        Center(
-          child: TextButton(
-            onPressed: () => context.go('/'),
-            child: Text(l10n.wifiSkip),
-          ),
+        Text(
+          hint,
+          style: t.bodyLarge?.copyWith(color: colors.textMuted),
+          textAlign: TextAlign.center,
         ),
+        const Spacer(),
+        ?action,
+        const SizedBox(height: 24),
       ],
     );
   }

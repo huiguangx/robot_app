@@ -48,3 +48,6 @@ app.*.map.json
 # Not part of this app; excluded from the repo to keep size and language
 # stats clean.
 flutter_architecture_samples/
+
+# superpowers brainstorm cache
+.superpowers/

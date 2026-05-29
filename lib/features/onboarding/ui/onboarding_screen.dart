@@ -3,6 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shared/utils/l10n_extension.dart';
+import '../../../shared/utils/theme_extension.dart';
+import '../../../shared/widgets/mascot_avatar.dart';
+import '../../../shared/widgets/mood_card.dart';
+import '../../../shared/widgets/soft_button.dart';
 import 'onboarding_view_model.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -24,53 +28,56 @@ class _OnboardingBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<OnboardingViewModel>();
     final l10n = context.l10n;
-    final theme = Theme.of(context);
+    final colors = context.colors;
+    final t = context.textTheme;
     final step = vm.current;
 
     return Scaffold(
-      appBar: AppBar(
-        leading: const SizedBox.shrink(),
-        actions: [
-          TextButton(
-            onPressed: () => context.go('/bluetooth'),
-            child: Text(l10n.onboardingSkip),
-          ),
-        ],
-      ),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 28),
           child: Column(
             children: [
-              Text(
-                l10n.stepIndicator(vm.index + 1, vm.total),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const Spacer(),
-              _RobotImage(icon: step.icon),
-              const SizedBox(height: 48),
-              _HintCard(
-                title: step.title(l10n),
-                hint: step.hint(l10n),
-              ),
-              const Spacer(),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  onPressed: () {
-                    if (vm.isLast) {
-                      context.go('/bluetooth');
-                    } else {
-                      vm.next();
-                    }
-                  },
-                  child: Text(
-                    vm.isLast ? l10n.onboardingStart : l10n.onboardingNext,
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _Dots(index: vm.index, total: vm.total, accent: colors.brand,
+                      track: colors.surfaceWarm),
+                  TextButton(
+                    onPressed: () => context.go('/bluetooth'),
+                    child: Text(l10n.onboardingSkip),
                   ),
+                ],
+              ),
+              const Spacer(),
+              const MascotAvatar(size: MascotSize.large),
+              const SizedBox(height: 36),
+              MoodCard(
+                color: colors.surfaceSoft,
+                padding: const EdgeInsets.fromLTRB(22, 20, 22, 22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(step.title(l10n), style: t.titleLarge),
+                    const SizedBox(height: 8),
+                    Text(
+                      step.hint(l10n),
+                      style: t.bodyLarge?.copyWith(color: colors.textMuted),
+                    ),
+                  ],
                 ),
+              ),
+              const Spacer(),
+              SoftButton(
+                label: vm.isLast ? l10n.onboardingStart : l10n.onboardingNext,
+                onPressed: () {
+                  if (vm.isLast) {
+                    context.go('/bluetooth');
+                  } else {
+                    vm.next();
+                  }
+                },
               ),
               const SizedBox(height: 24),
             ],
@@ -81,62 +88,35 @@ class _OnboardingBody extends StatelessWidget {
   }
 }
 
-class _RobotImage extends StatelessWidget {
-  const _RobotImage({required this.icon});
-  final IconData icon;
+class _Dots extends StatelessWidget {
+  const _Dots({
+    required this.index,
+    required this.total,
+    required this.accent,
+    required this.track,
+  });
+  final int index;
+  final int total;
+  final Color accent;
+  final Color track;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: 220,
-      height: 220,
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
-        shape: BoxShape.circle,
-      ),
-      alignment: Alignment.center,
-      child: Icon(
-        icon,
-        size: 120,
-        color: theme.colorScheme.onPrimaryContainer,
-      ),
-    );
-  }
-}
-
-class _HintCard extends StatelessWidget {
-  const _HintCard({required this.title, required this.hint});
-  final String title;
-  final String hint;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      elevation: 0,
-      color: theme.colorScheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              hint,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return Row(
+      children: List.generate(total, (i) {
+        final active = i == index;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          margin: const EdgeInsets.only(right: 6),
+          width: active ? 22 : 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: active ? accent : track,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        );
+      }),
     );
   }
 }

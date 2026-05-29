@@ -266,6 +266,120 @@ abstract class AppLocalizations {
   /// **'Robot powered on'**
   String get bluetoothPoweredOn;
 
+  /// No description provided for @bluetoothScanningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring it close — I\'m listening for its hello'**
+  String get bluetoothScanningHint;
+
+  /// No description provided for @bluetoothFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'There you are ✨'**
+  String get bluetoothFoundHint;
+
+  /// No description provided for @bluetoothPairingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shaking hands, hold on a sec'**
+  String get bluetoothPairingHint;
+
+  /// No description provided for @bluetoothPairedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'We know each other now'**
+  String get bluetoothPairedHint;
+
+  /// No description provided for @bluetoothPoweringOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Waking up — it\'s stretching'**
+  String get bluetoothPoweringOnHint;
+
+  /// No description provided for @bluetoothPoweredOnHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Awake! Let\'s set up wi-fi next'**
+  String get bluetoothPoweredOnHint;
+
+  /// No description provided for @homeGreetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning'**
+  String get homeGreetingMorning;
+
+  /// No description provided for @homeGreetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon'**
+  String get homeGreetingAfternoon;
+
+  /// No description provided for @homeGreetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening'**
+  String get homeGreetingEvening;
+
+  /// No description provided for @homeMascotPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What feels fun today?'**
+  String get homeMascotPrompt;
+
+  /// No description provided for @homeStatusOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get homeStatusOnline;
+
+  /// No description provided for @homeStatusSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated · not connected'**
+  String get homeStatusSimulated;
+
+  /// No description provided for @homeCardController.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive'**
+  String get homeCardController;
+
+  /// No description provided for @homeCardControllerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move it now'**
+  String get homeCardControllerHint;
+
+  /// No description provided for @homeCardBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks'**
+  String get homeCardBlocks;
+
+  /// No description provided for @homeCardBlocksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan some moves'**
+  String get homeCardBlocksHint;
+
+  /// No description provided for @wifiSendingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whispering wi-fi to your friend...'**
+  String get wifiSendingHint;
+
+  /// No description provided for @wifiSuccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it, all set'**
+  String get wifiSuccessHint;
+
+  /// No description provided for @wifiRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get wifiRetry;
+
   /// No description provided for @bluetoothContinue.
   ///
   /// In en, this message translates to:

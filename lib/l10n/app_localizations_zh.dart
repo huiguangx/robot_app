@@ -97,6 +97,63 @@ class AppLocalizationsZh extends AppLocalizations {
   String get bluetoothPoweredOn => '机器人已上电';
 
   @override
+  String get bluetoothScanningHint => '把它放在你身边,我在认它...';
+
+  @override
+  String get bluetoothFoundHint => '看到你的小伙伴了 ✨';
+
+  @override
+  String get bluetoothPairingHint => '正在握手,稍等一下下';
+
+  @override
+  String get bluetoothPairedHint => '我们已经认识彼此了';
+
+  @override
+  String get bluetoothPoweringOnHint => '唤醒中,它正在伸懒腰...';
+
+  @override
+  String get bluetoothPoweredOnHint => '醒啦,接下来配个网吧';
+
+  @override
+  String get homeGreetingMorning => '早安';
+
+  @override
+  String get homeGreetingAfternoon => '下午好';
+
+  @override
+  String get homeGreetingEvening => '晚上好';
+
+  @override
+  String get homeMascotPrompt => '今天想玩点什么?';
+
+  @override
+  String get homeStatusOnline => '已连接';
+
+  @override
+  String get homeStatusSimulated => '模拟模式 · 暂未连接';
+
+  @override
+  String get homeCardController => '操控';
+
+  @override
+  String get homeCardControllerHint => '现在动一下';
+
+  @override
+  String get homeCardBlocks => '积木';
+
+  @override
+  String get homeCardBlocksHint => '编一段动作';
+
+  @override
+  String get wifiSendingHint => '正在把 wifi 念给小蛋听...';
+
+  @override
+  String get wifiSuccessHint => '我已经记住啦';
+
+  @override
+  String get wifiRetry => '再试一次';
+
+  @override
   String get bluetoothContinue => '配置网络';
 
   @override
