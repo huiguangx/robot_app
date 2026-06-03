@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+// Minimal client-side subset of the gateway's EameApp service, used only to
+// verify connectivity against the live backend (gRPC on :50051).
+//
+// IMPORTANT: package, service name, method names and message shapes MUST match
+// the backend's protocols/A2601/eame_app.proto exactly, or calls route to the
+// wrong path and fail with UNIMPLEMENTED. This file intentionally declares only
+// the 4 simplest unary RPCs (all take EmptyRequest). Add more as needed.
+package eame_zs_app;
+
+service EameApp {
+  // Liveness ping — the purest connectivity check.
+  rpc heartbeat(EmptyRequest) returns (Result) {}
+
+  // Device serial number.
+  rpc getDeviceSN(EmptyRequest) returns (DeviceSN) {}
+
+  // Firmware/protocol version number.
+  rpc getVersionNum(EmptyRequest) returns (VersionNum) {}
+
+  // Whether common configs need updating (returns a version string).
+  rpc checkCommonConfigsUpdate(EmptyRequest) returns (CheckConfigsUpdateResponse) {}
+}
+
+message EmptyRequest {
+  string sender_ip = 1;
+}
+
+message Result {
+  fixed32 code = 1;
+  string message = 2;
+}
+
+message DeviceSN {
+  string sn = 1;
+}
+
+message VersionNum {
+  Result result = 1;
+  int32 num = 2;
+}
+
+message CheckConfigsUpdateResponse {
+  Result result = 1;
+  string version = 2;
+}

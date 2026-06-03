@@ -82,6 +82,26 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               MoodCard(
+                color: colors.surfaceWarm,
+                onTap: () => context.push('/connectivity'),
+                child: Row(
+                  children: [
+                    Icon(Icons.wifi_tethering_rounded,
+                        color: colors.textStrong, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Connectivity test',
+                        style: t.titleMedium
+                            ?.copyWith(color: colors.textStrong),
+                      ),
+                    ),
+                    Icon(Icons.chevron_right_rounded, color: colors.textMuted),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              MoodCard(
                 color: colors.surfaceSoft,
                 child: Row(
                   children: [

@@ -1,10 +1,12 @@
 import 'package:grpc/grpc.dart';
 
+import '../../generated/eame_app.pbgrpc.dart';
 import '../../generated/robot.pbgrpc.dart';
 
 class GrpcService {
   ClientChannel? _channel;
   RobotServiceClient? _robotClient;
+  EameAppClient? _eameAppClient;
 
   final String host;
   final int port;
@@ -27,9 +29,15 @@ class GrpcService {
     return _robotClient!;
   }
 
+  EameAppClient get eameAppClient {
+    _eameAppClient ??= EameAppClient(channel);
+    return _eameAppClient!;
+  }
+
   Future<void> dispose() async {
     await _channel?.shutdown();
     _channel = null;
     _robotClient = null;
+    _eameAppClient = null;
   }
 }

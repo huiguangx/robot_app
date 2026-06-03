@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/blocks/ui/blocks_screen.dart';
 import '../features/bluetooth/ui/bluetooth_screen.dart';
+import '../features/connectivity/ui/connectivity_screen.dart';
 import '../features/controller/ui/controller_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import '../features/login/ui/login_screen.dart';
@@ -35,6 +36,10 @@ abstract final class AppRouter {
       GoRoute(
         path: '/blocks',
         builder: (context, state) => const BlocksScreen(),
+      ),
+      GoRoute(
+        path: '/connectivity',
+        builder: (context, state) => const ConnectivityScreen(),
       ),
       GoRoute(
         path: '/',
