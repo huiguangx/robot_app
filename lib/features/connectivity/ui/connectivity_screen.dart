@@ -1,36 +1,56 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/repositories/eame_app_repository.dart';
+import '../../../data/repositories/eame/system_repo.dart';
+import '../../../data/repositories/eame_app.dart';
 import '../../../data/services/grpc_service.dart';
+import '../../../features/debug_settings/ui/debug_settings_screen.dart';
 import '../../../shared/utils/theme_extension.dart';
 import 'connectivity_view_model.dart';
 
-class ConnectivityScreen extends StatelessWidget {
+class ConnectivityScreen extends StatefulWidget {
   const ConnectivityScreen({super.key});
 
   @override
+  State<ConnectivityScreen> createState() => _ConnectivityScreenState();
+}
+
+class _ConnectivityScreenState extends State<ConnectivityScreen> {
+  @override
   Widget build(BuildContext context) {
-    EameAppRepository? repo;
+    SystemRepo? repo;
     String endpoint = 'localhost:50051';
     try {
-      repo = context.read<EameAppRepository>();
+      repo = context.read<EameApp>().system;
       final grpc = context.read<GrpcService>();
       endpoint = '${grpc.host}:${grpc.port}';
     } catch (_) {
       repo = null;
     }
     return ChangeNotifierProvider(
+      // Recreate VM on rebuild after debug-settings reconnect, so probes run
+      // against the new channel via the repo we just re-read above.
+      key: ValueKey(endpoint),
       create: (_) => ConnectivityViewModel(repo),
-      child: _ConnectivityView(endpoint: endpoint),
+      child: _ConnectivityView(
+        endpoint: endpoint,
+        onOpenDebug: kDebugMode
+            ? () async {
+                await Navigator.of(context).push(DebugSettingsScreen.route());
+                if (mounted) setState(() {});
+              }
+            : null,
+      ),
     );
   }
 }
 
 class _ConnectivityView extends StatelessWidget {
-  const _ConnectivityView({required this.endpoint});
+  const _ConnectivityView({required this.endpoint, this.onOpenDebug});
 
   final String endpoint;
+  final VoidCallback? onOpenDebug;
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +59,17 @@ class _ConnectivityView extends StatelessWidget {
     final t = context.textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Connectivity test')),
+      appBar: AppBar(
+        title: const Text('Connectivity test'),
+        actions: [
+          if (onOpenDebug != null)
+            IconButton(
+              tooltip: 'Debug · gRPC endpoint',
+              icon: const Icon(Icons.tune_rounded),
+              onPressed: onOpenDebug,
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),

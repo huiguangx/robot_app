@@ -1,39 +1,1101 @@
 syntax = "proto3";
 
-// Minimal client-side subset of the gateway's EameApp service, used only to
-// verify connectivity against the live backend (gRPC on :50051).
-//
-// IMPORTANT: package, service name, method names and message shapes MUST match
-// the backend's protocols/A2601/eame_app.proto exactly, or calls route to the
-// wrong path and fail with UNIMPLEMENTED. This file intentionally declares only
-// the 4 simplest unary RPCs (all take EmptyRequest). Add more as needed.
+option java_multiple_files = true;
+option java_package = "io.grpc.eame_zs_app";
+option java_outer_classname = "EameZsAppProto";
+option objc_class_prefix = "RTG";
+option go_package = "./eame_zs_app";
+
+//小人形
 package eame_zs_app;
 
+enum VersionInfo {
+  NONE = 0;
+  NUMBER = 10;   //实际版本号
+}
+
 service EameApp {
-  // Liveness ping — the purest connectivity check.
-  rpc heartbeat(EmptyRequest) returns (Result) {}
-
-  // Device serial number.
+  /*************************** APP专用接口 begin ***************************/
+  //设置机器人的运动模式
+  rpc setMode(CheckoutMode_request) returns (stream CheckoutMode_respond) {}
+  //设置跟随图像
+  rpc setTrackImage(NeedTrackImage) returns (Result) {}
+  // head控制
+  rpc sendHeadCtlNew(HeadCtlNew) returns (Result) {}
+  // arm控制
+  rpc sendArmCtrl(ArmCtrl) returns (Result) {}
+  //设置步态速度系数
+  rpc setGaitVelRatio(SetGaitVelRatioArray) returns (Result) {}
+  //获取步态速度系数
+  rpc getGaitVelRatio(EmptyRequest) returns (GetGaitVelRatioCfgArray) {}
+  //设置转头速度
+  rpc setHeadMoveSpeed(HeadSpeed) returns (Result) {}
+  //获取转头速度
+  rpc getHeadMoveSpeed(EmptyRequest) returns (HeadSpeedResponse) {}
+  //设置虚拟墙
+  rpc setVirtualWall(SetVirtualWallRequest) returns (OneMapInfoResponse) {}
+  //获取用户列表
+  rpc getUserList(EmptyRequest) returns (UserList) {}
+  //人脸录入命令
+  rpc faceRegisterCmd(FaceRegisterCmd) returns (Result) {}
+  //获取设备SN号
   rpc getDeviceSN(EmptyRequest) returns (DeviceSN) {}
-
-  // Firmware/protocol version number.
+  //获取保存的wifi列表
+  rpc getSavedWifiList(EmptyRequest) returns (SavedWifiList) {}
+  // 设置时区
+  rpc setTimeZone(SetTimeZone) returns (Result) {}
+  // 删除已保存wifi列表中的某个wifi
+  rpc delOneSavedWifi(OneSavedWifi) returns (Result) {}
+  //获取姿态展示行进摆臂开关状态
+  rpc getSwingArm(EmptyRequest) returns (BaseMsgBool) {}
+  //开启、关闭姿态展示行进摆臂
+  rpc setSwingArm(BaseMsgBool) returns (Result) {}
+  // 遥控器语音播报开关（不影响动作播报）
+  rpc setRcTtsSwitch(BaseMsgBool) returns (Result) {}
+  // 遥控器语音播报状态查询
+  rpc getRcTtsSwitch(EmptyRequest) returns (BaseMsgBool) {}
+  //心跳检测
+  rpc heartbeat(EmptyRequest) returns (Result) {}
+  // Scratch运行
+  rpc scratchRun(ScratchRunRequest) returns (Result) {}
+  // Scratch停止
+  rpc scratchStop(ScracthStopReuqest) returns (Result) {}
+  //读取ota更新方式：手动/自动
+  rpc getOtaType(EmptyRequest) returns (GetOtaTypeRes) {}
+  //设置ota更新方式：手动/自动
+  rpc setOtaType(SetOtaTypeReq) returns (Result) {}
+  //检查版本升级
+  rpc checkUpdate(EmptyRequest) returns (CheckUpdate) {}
+  // 获取语音配置, 参数data为地区信息，如苏州吴中区
+  rpc getVoiceConfig2(BaseMsgString) returns (VoiceConfigInfo) {}
+  rpc getVoiceConfig(EmptyRequest) returns (VoiceConfigInfo) {}
+  rpc setVoiceConfig(SetVoiceConfig_Request) returns (Result) {}
+  //删除图片和视频文件
+  rpc deleteMediaFile(DeleteMediaFile) returns (Result) {}
+  // RGBD标定
+  rpc rgbdCalibration(EmptyRequest) returns (stream CalibrationState) {}
+  //升级软件版本
+  rpc doUpdate(OtaRequest) returns (Result) {}
+  //获取升级状态
+  rpc getUpdateState(EmptyRequest) returns (stream UpdateState) {}
+  //订阅场景相机数据
+  rpc subscribeDetectionBox(EmptyRequest) returns (stream DetectionBoxes) {}
+  //人脸录入实时反馈
+  rpc subfaceRegisterStatus(EmptyRequest) returns (stream FaceRegisterStatus) {}
+  //订阅所建立的地图(人形)
+  rpc subMappingData(EmptyRequest) returns (stream PointCloud2) {}
+  // 新增监听 - mode 切换为 scr
+  // Scratch运行状态
+  rpc subscribeScratchRuningStatus(EmptyRequest)
+      returns (stream ScratchRuningStatus) {}
+  // 上报媒体动作
+  rpc mediaActionFeedback(MediaInfo) returns (Result) {}
+  rpc sendCustomAudio(CustomAudio) returns (Result) {}
+  rpc gainCustomAudio(EmptyRequest) returns (CustomAudio) {}
+  //设置特技动作速度倍率
+  rpc setMotionOrderSpeed(MotionOrderSpeedConfig) returns (Result) {}
+  rpc getMotionOrderSpeed(EmptyRequest) returns (MotionOrderSpeedConfig) {}
+  rpc setMocapCmd(MocapCmd) returns (stream MocapState) {}
   rpc getVersionNum(EmptyRequest) returns (VersionNum) {}
-
-  // Whether common configs need updating (returns a version string).
+  //获取CommonConfigs
+  rpc getCommonConfigs(CommonConfigsRequest) returns (CommonConfigsResponse) {}
+  //检查是否需要更新CommonConfigs
   rpc checkCommonConfigsUpdate(EmptyRequest) returns (CheckConfigsUpdateResponse) {}
+  //设置单一的序列指令(手势、步态)
+  rpc sendRobotAction(ActionRequest) returns (Result) {}
+  //设置全身动作(舞蹈、拳击)
+  rpc setFullbodyMovement(MovementRequest) returns (stream MovementResponse) {}
+  //获取全身动作音乐
+  rpc getFullbodyMovementMusic(EmptyRequest) returns (MovementMusicResponse) {}
+  //设置全身动作音乐
+  rpc setFullbodyMovementMusic(MovementMusicRequest) returns (Result) {}
+  // 禁区
+  rpc setForbiddenZone(ForbiddenZoneRequest) returns (OneMapInfoResponse) {}
+  // 障碍物
+  rpc setObstacle(ObstacleRequest) returns (OneMapInfoResponse) {}
+  //获取Vip管理库全部内容
+  rpc getVipLib(EmptyRequest) returns (VipLibResponse) {}
+  //获取单个VIP客户的人脸数据
+  rpc getVipFaceImgs(BaseMsgString) returns (VipFaceImgs) {}
+  //创建一个新的VIP客户
+  rpc createNewVipClient(VipClientCreateRequest) returns (VipLibResponse) {}
+  //对一个已有的VIP客户进行编辑
+  rpc editVipClientById(VipClientEditRequest) returns (VipLibResponse){}
+  //拖动示教接口-开始
+  // 获取动作列表
+  rpc GetTrajList(EmptyRequest) returns (TrajListResponse) {}
+  // 删除轨迹
+  rpc DeleteTraj(TrajDeleteRequest) returns (Result) {}
+  // 获取动作详情
+  rpc GetTrajDetail(TrajDetailRequest) returns (TrajDetailResponse) {}
+  // 轨迹生成
+  rpc TrajGen(stream TrajGenRequest) returns (stream TrajGenResponse) {}
+  // 轨迹生成控制命令
+  rpc TrajGenCmd(TrajGenCmdRequest) returns (TrajGenCmdResponse) {}
+  // 轨迹优化
+  rpc TrajOpt(TrajOptRequest) returns (Result) {}
+  // 轨迹播放
+  rpc TrajPlay(stream TrajPlayRequest) returns (stream TrajPlayResponse) {}
+  // 轨迹播放控制命令
+  rpc TrajPlayCmd(TrajPlayCmdRequest) returns (Result) {}
+  //拖动示教接口-结束
+
+  //更新TTS内容（新版通用）
+  rpc updateTts(UpdateTts) returns (Result){}
+  //开始or停止TTS播报（新版通用）
+  rpc ctrlTts(TtsActionEntity) returns (Result){}
+  //获取TTS播报时长（新版通用）
+  rpc getTtsDuration(UpdateTts) returns (TtsDurationResponse){}
+  /*************************** APP专用接口 end ***************************/
+
+  //***************导览模式 start***************
+  //更新导览任务
+  rpc updateGuideTask(UpdateGuideTask) returns (UpdateGuideTaskResponse) {}
+  //更新导览的TTS内容（Deprecated）
+  rpc updateTtsForGuide(UpdateTts) returns (Result){}
+  //开始or停止TTS播报（Deprecated）
+  rpc ctrlTtsForGuide(TtsActionEntity) returns (stream CtrlTtsResponse) {}
+  //获取TTS播报时长（Deprecated）
+  rpc getTtsDurationForGuide(UpdateTts) returns (TtsDurationResponse){}
+  //获取导览动作列表
+  rpc getGuideActions(EmptyRequest) returns (GuideActionsResponse) {}
+  //获取导览表情列表
+  rpc getGuideExpressions(EmptyRequest) returns (GuideExpressionsResponse) {}
+  //执行导览任务命令
+  rpc executeGuideTaskCmd(GuideTaskCmd) returns (Result) {}
+  //订阅导览任务状态
+  rpc subGuideTaskState(EmptyRequest) returns (stream GuideTaskState) {}
+  //***************导览模式 end***************
+
+  /*************************** SDK专用接口 begin ***************************/
+  // 播放自定义语音
+  rpc playTts(TtsCommand) returns (Result) {}
+  // 停止播放播音
+  rpc stopTts(EmptyRequest) returns (Result) {}
+  // 打开RGBD相机
+  rpc openRgbdCamera(EmptyRequest) returns (Result) {}
+  // 关闭RGBD相机
+  rpc closeRgbdCamera(EmptyRequest) returns (Result) {}
+  // 打开双目相机
+  rpc openBinocularCamera(EmptyRequest) returns (Result) {}
+  // 关闭双目相机
+  rpc closeBinocularCamera(EmptyRequest) returns (Result) {}
+  // 设置桥接通道打开状态
+  rpc setChannelBridgeSwitch(BridgeSwitchRequest) returns (Result) {}
+  // 获取桥接通道打开状态
+  rpc getChannelBridgeSwitch(EmptyRequest) returns (BridgeSwitchResponse) {}
+  // 头部运动
+  rpc headMove(HeadMoveRequest) returns (Result) {}
+  // 设置SLAM模式
+  rpc setSlamMode(SetSlamModeRequest) returns (Result) {}
+  // 设置导航模式
+  rpc setNavMode(SetNavModeRequest) returns (Result) {}
+  // 设置目标点并开始导航
+  rpc setTargetGoal(SetTargetGoalRequest) returns (Result) {}
+  // 控制导航任务
+  rpc sendNavTaskCmd(SendNavTaskCmdRequest) returns (Result) {}
+  // 获取当前地图全量点云地图数据
+  rpc getPointCloudMap(EmptyRequest) returns (getPointCloudMapResponse) {}
+  // 控制感知开关状态
+  rpc enablePerception(enablePerceptionRequest) returns (Result) {}
+  /*************************** SDK专用接口 end ***************************/
+
+  /*************************** SDK/APP公共接口 begin ***************************/
+  // grpc连接控制
+  rpc sessionCtrl(SessionRequest) returns (Result) {}
+  // 摇杆控制
+  rpc sendRockerCtl(stream Rocker) returns (Result) {}
+  //设置系统音量
+  rpc setVolume(Volume) returns (Result) {}
+  //获取系统音量
+  rpc getVolume(EmptyRequest) returns (VolumeResponse) {}
+  //设置特定的步态:目前app没有使用该接口
+  rpc sendSpecificGait(SpecificGaitRequest) returns (Result) {}
+  //获取当前步态
+  rpc getCurrentGait(EmptyRequest) returns (CurrentGait) {}
+  //设置特定的特技（指令）：目前app只使用了“站立103、开始手臂单关节控制”
+  rpc sendSpecificOrder(SpecificOrderRequest) returns (Result) {}
+  //订阅机器人状态数据
+  rpc subscribeRobotState(EmptyRequest) returns (stream RobotState) {}
+  // 地图点云擦除
+  rpc wipeMapNoise(MapNoiseWipeRequest) returns (OneMapInfoResponse) {}
+  // 初始定位
+  rpc initialPose(InitialPose) returns (Result) {}
+  //建图相关
+  rpc mappingCmd(MappingCmd) returns (Result) {}  //保存地图指令，收到SLAM保存完成后，该调用才会返回
+  //地图管理一级文件夹
+  rpc mapManagerL1(MapManagerL1) returns (Result) {}
+  //地图管理二级文件夹
+  rpc mapManagerL2(MapManagerL2) returns (MapManagerL2Result) {}
+  //获取所有地图信息
+  rpc getAllMapInfo(EmptyRequest) returns (AllMapInfoResponse) {}
+  /*************************** SDK/APP公共接口 end ***************************/
+}
+
+message TtsCommand {
+  string sender_ip = 1;
+  string id = 2;
+  string content = 3;
+  enum TtsPriority {
+    HIGH = 0;
+    MID = 1;
+    LOW = 2;
+  }
+  TtsPriority priority = 4;
+  enum TtsMode {
+    CLEARTOP = 0;
+    ADD = 1;
+    CLEARBUFFER = 2;
+  }
+  TtsMode mode = 5;
+}
+
+message MediaInfo {
+  enum MediaAction {
+    TakePhoto = 0;
+    TakeVideo = 1;
+  }
+  enum MediaState {
+    NONE = 0;
+    START = 1;
+    ONGOING = 2;
+    SUCCESS = 3;
+    FAIL = 4;
+  }
+  MediaAction action = 1;
+  MediaState state = 2;
+}
+
+message VoiceConfigInfo {
+  string data = 1;        // json格式
+  string model_data = 2;  // 大语言模型配置, json格式: list & selected
+  Result result = 3;
+}
+
+message SetVoiceConfig_Request {
+  string data = 1;        // json格式
+  string model_data = 2;  // 大语言模型设置, json格式
+}
+
+//【消息】切换运动模式请求
+message CheckoutMode_request {
+  string sender_ip = 1;
+  int32 mode = 2;
+  enum Mode {
+    DEFAULT = 0;
+    REMOTE = 1;             //遥控模式
+    TRACK = 2;              //跟随模式
+    CRUISE = 3;             //工厂模式
+    SMART_WITHOUT_MAP = 4;  //无地图智能模式
+    SMART_WITH_MAP = 5;     //有地图智能模式
+    SCRATCH = 6;            // Scrach模式
+    BUSINESS_STORE = 7;     //业务-门店模式
+    GUIDE = 8;              //导览模式
+  }
+}
+
+message Action {
+  int32 duration = 1;          // 运动持续时间 ms
+  int32 robot_fsm = 2;         // 运动步态
+  repeated float vel_des = 3;  // 运动速度 size: 3
+  repeated float rpy_des = 4;  // 运动姿态 size: 3
+  float body_height = 5;       // 机身高度
+  float step_height = 6;       // 抬腿高度
+}
+
+message MotionOrderSpeedRatio {
+  fixed32 order_id = 1;
+  float speed_ratio = 2;  // range: 0.5~2.0 step: 0.1
+}
+
+message MotionOrderSpeedConfig {
+  repeated MotionOrderSpeedRatio configs = 1;
+}
+
+//【消息】结果
+message Result {
+  fixed32 code = 1;
+  string message = 2;
+}
+
+// app左右摇杆控制
+// horizontal简写H（水平），app水平向右为x正方向
+// vertical简写V（垂直），app垂直向下为y正方向
+message Rocker {
+  string sender_ip = 1;
+  double left_h = 2;
+  double left_v = 3;
+  double right_h = 4;
+  double right_v = 5;
+}
+
+message HeadCtlNew {
+  string sender_ip = 1;
+  int32 button_type = 2;
+  bool button_state = 3;
+  enum BUTTON_TYPE {
+    LEFT = 0;
+    RIGHT = 1;
+    RESET = 2;
+    UP = 3;
+    DOWN = 4;
+  }
+}
+
+message ArmCtrl {
+  string sender_ip = 1;
+  int32 arm_type = 2;     // 左臂or右臂
+  int32 jnt_index = 3;    // 关节索引
+  int32 button_type = 4;  // 按钮类型
+  bool button_state = 5;  // true: 按下
+  int32 speed_level = 6;  // 速度等级
+  enum BUTTON_TYPE {
+    INCREASE = 0;
+    DECREASE = 1;
+    RESET = 2;
+  }
+  enum ARM_TYPE {
+    ARM_L = 0;
+    ARM_R = 1;
+  }
+  enum JOINT_INDEX {
+    JOINT_1 = 0;
+    JOINT_2 = 1;
+    JOINT_3 = 2;
+    JOINT_4 = 3;
+    JOINT_5 = 4;
+    JOINT_6 = 5;
+    JOINT_7 = 6;
+    JOINT_8 = 7;
+    JOINT_9 = 8;
+    JOINT_10 = 9;
+  };
+  enum SPEED_LEVEL {
+    SLOW = 0;
+    MEDIUM = 1;
+    FAST = 2;
+  }
 }
 
 message EmptyRequest {
   string sender_ip = 1;
 }
 
-message Result {
+message VelRatio {
+  float x_forward = 1;
+  float x_backward = 2;
+  float y = 3;
+  float yaw = 4;
+}
+
+message GaitVelRatio {
+  fixed32 gait_id = 1;
+  VelRatio vel_ration = 2;
+}
+
+message SetGaitVelRatioArray {
+  repeated GaitVelRatio ratio_array = 1;
+}
+
+message VelRatioCfg {
+  VelRatio current = 1;
+  VelRatio min = 2;
+  VelRatio max = 3;
+}
+
+message GaitVelRatioCfg {
+  fixed32 gait_id = 1;
+  VelRatioCfg vel_ratio_cfg = 2;
+}
+
+message GetGaitVelRatioCfgArray {
+  repeated GaitVelRatioCfg ratio_cfg_array = 1;
+  Result result = 2;
+}
+
+message Volume {
+  string sender_ip = 1;
+  int32 volume = 2;
+}
+
+message VolumeResponse {
+  int32 volume = 1;
+  Result result = 2;
+}
+
+enum HEAD_SPEED_GEAR {
+  LOW = 0;
+  MEDIUM = 1;
+  HIGHT = 2;
+}
+
+message HeadSpeed {
+  string sender_ip = 1;
+  HEAD_SPEED_GEAR head_speed_gear = 2;
+}
+
+message HeadSpeedResponse {
+  HEAD_SPEED_GEAR head_speed_gear = 1;
+  Result result = 2;
+}
+
+//【消息】电池信息
+message BatteryState {
+  fixed32 percentage = 1;  //电量(百分比)
+  fixed32 health = 2;      //电池寿命、健康度(百分比)
+  fixed32 state = 3;       //电池状态(异常)
+  bool charging = 4;       //是否充电中
+  enum State {
+    UNKNOWN = 0;                //未知
+    GOOD = 1;                   //良好
+    OVERHEAT = 2;               //过热
+    DEAD = 3;                   //电池损坏
+    OVERVOLTAGE = 4;            //过电压
+    UNSPEC_FAILURE = 5;         //未知故障
+    COLD = 6;                   //冷却
+    WATCHDOG_TIMER_EXPIRE = 7;  //看门狗超时
+    SAFETY_TIMER_EXPIRE = 8;    //安全定时器超时
+  }
+}
+
+message DetectionBox {
+  int32 x = 1;
+  int32 y = 2;
+  int32 width = 3;
+  int32 height = 4;
+  bool tracking = 5;  //是否正在跟踪
+  fixed32 type = 6;   //识别类型
+  enum Type {
+    OWNER = 0;       //主人
+    REGISTERED = 1;  //熟悉的人
+    STRANGER = 2;    //陌生人
+  }
+}
+
+message DetectionBoxes {
+  string sender_ip = 1;
+  Timestamp stamp = 2;
+  repeated DetectionBox body_boxes = 3;  //身体框（跟踪时使用）
+  repeated DetectionBox face_boxes = 4;  //人脸框（人脸录入时使用）
+}
+
+//【消息】需要跟踪的图片
+message NeedTrackImage {
+  string sender_ip = 1;
+  Header header = 2;
+  string format = 4;
+  bytes bytes = 5;
+  int32 width = 6;
+  int32 height = 7;
+}
+
+//【消息】状态戳
+message StatusStamped {
+  string sender_ip = 1;
+  Header header = 2;
+  int32 mode = 3;
+}
+
+//【消息】消息头
+message Header {
+  Timestamp stamp = 1;
+  string frame_id = 2;
+}
+
+//【消息】时间戳
+message Timestamp {
+  sfixed32 sec = 1;      // valid over all int32 values.
+  sfixed32 nanosec = 2;  // valid in the range [0, 10e9).
+}
+
+//【消息】ip连接消息
+message SessionRequest {
+  string sender_ip = 1;                //发送者ip
+  string receiver_ip = 2;              //接收者ip
+  bool session_ctrl = 3;               // true建立连接，false断开连接
+  optional int32 connection_type = 4;  //连接类型, AP/WIFI/WIRED
+  enum ConnectionType {
+    UNKNOWN = 0;
+    AP = 1;
+    WIFI = 2;
+    WIRED = 3;
+  }
+}
+
+message CheckConfigsUpdateResponse {
+  Result result = 1;
+  string version = 2;
+}
+
+//国际化类型
+enum Localization {
+  UNKNOWN = 0;
+  ZH_CN = 1;
+  EN_US = 2;
+}
+
+message CommonConfigsRequest {
+  Localization localization = 1;  //国际化类型
+}
+
+message CommonConfigsResponse {
+  Result result = 1;
+  string version = 2;             //版本信息，唯一值，用于判断是否需要更新配置
+  Localization localization = 3;  //国际化类型，用于判断是否需要更新配置
+  repeated CommonConfigItem gaits = 4;
+  repeated CommonConfigItem orders = 5;
+  repeated int32 hide_modes = 6;  //需要在App端隐藏的模式，对应CheckoutMode_request的Mode枚举值
+  repeated CommonConfigItem gaits_unwalkable = 7;
+}
+
+// 里面的ActionType可删除
+message CommonConfigItem {
+  fixed32 id = 1;                   //唯一值，用来定义指令
+  ActionType action_type = 2;       //指令类型
+  string name = 3;                  //根据国际化类型返回对应名称
+  optional string description = 4;  //自定义描述内容，可用来展示toast
+  optional string icon = 5;         //图标url
+  ActionLevel action_level = 6;
+  optional string extra_json = 7;  //用来配置特殊逻辑的json字符串
+  optional fixed32 group = 8;      // ActionType为GAIT_UNWALKABLE时通过group来分组
+  enum ActionLevel {
+    Default = 0;  //默认模式
+    Debug = 1;    //开发者模式
+  }
+}
+
+enum ActionType {
+  GAIT = 0;             //可行步态
+  ORDER = 1;            //特技
+  MODE = 2;             //模式
+  GAIT_UNWALKABLE = 3;  //不可行走步态
+}
+
+// ActionType只用到了GAIT和ORDER，其他可删除，可将ActionType放到ActionRequest内部
+message ActionRequest {
+  fixed32 action_id = 1;                 //指令id
+  ActionType action_type = 2;            //根据type来区分指令类型
+  optional int64 send_timestamp_ms = 3;  //发送时间戳
+}
+
+//需要暴露的特定步态，对应的值为RobotState里边的gait_id
+enum SpecificGaitType {
+  GAIT_NONE = 0;
+  GAIT_RECOVERY_STAND = 1;             // 站立
+  GAIT_BALANCE_STAND = 46;             // 姿态展示
+  GAIT_DRAG_TEACH = 47;                // 拖动示教
+  GAIT_HUMAN_LIKE_WALK = 78;           // 拟人行走
+  GAIT_HUMAN_LIKE_RUN = 79;            // 拟人奔跑
+  GAIT_LOWLEVEL_CONTROL = 200;         // SDK底层控制
+}
+
+message SpecificGaitRequest {
+  SpecificGaitType gait = 1;
+  optional int64 send_timestamp_ms = 2;  //发送时间戳
+}
+
+message CurrentGait {
+  int32 gait_id = 1;
+}
+
+//需要暴露的特定指令，对应的值为RobotState里边的order_id
+enum SpecificOrderType {
+  ORDER_NONE = 0;                              //无特技, 默认
+  START_ARM_SINGLE_JOINT_CTRL = 2;             //开始手臂单关节控制
+  RECOVERY_STAND = 103;                        //站立
+  HUMANOID_STORE_HAIRDRIER_HOLD = 320;         //伸手接
+  HUMANOID_STORE_HAIRDRIER_DEMONSTRATE = 321;  //演示
+  HUMANOID_STORE_HAIRDRIER_INTERRUPT = 322;    //打断
+
+  ORDER_CELEBRATE = 201;               // 庆祝
+  ORDER_SHAKE_HAND_REACHOUT = 217;     // 握手 - 伸出
+  ORDER_SHAKE_WITH_DRAW = 218;         // 握手 - 撤回
+  ORDER_NOD = 219;                     // 点头
+  ORDER_SHAKE = 220;                   // 摇头
+  ORDER_CIRCLE_HEAD = 221;             // 摇头晃脑
+  ORDER_GTEETING = 301;                // 打招呼
+  ORDER_POINT_GROUND = 302;            // 指地 -  伸出
+  ORDER_POINT_GROUND_WITH_DRAW = 303;  // 指定 - 撤回
+  ORDER_SPREAD_HAND = 304;             // 张手
+  ORDER_SPREAD_HAND_WITH_DRAW = 305;   // 张手 - 撤回
+  ORDER_TURN_AWAY = 306;               // 扭身朝后
+  ORDER_TURN_BACK = 307;               // 扭身朝前
+}
+
+message SpecificOrderRequest {
+  SpecificOrderType order = 1;
+  optional int64 send_timestamp_ms = 2;  //发送时间戳
+}
+
+//【消息】切换运动模式响应
+message CheckoutMode_respond {
+  // respond type
+  bool is_feedback = 1;  //是否反馈成功
+
+  // action_feedback
+  fixed32 current_state = 3;
+
+  // action_result
+  fixed32 err_code = 4;    //模式切换的错误代码
+  fixed32 err_state = 5;   //错误发生时，服务端的状态，与`current_state`宏定义相同
+  bool succeed = 6;        //成功标志位
+  int32 cmd_mode = 7;      //下一次模式
+  fixed32 request_id = 8;  //请求计数
+}
+
+//【消息】建图地图元数据
+message MapMetaData {
+  float resolution = 1;
+  fixed32 width = 2;
+  fixed32 height = 3;
+  Pose2D origin = 4;
+}
+
+message PointCloud2 {
+  uint32 height = 1;
+  uint32 width = 2;
+  bytes data = 3;  // c++ uint8[] data
+}
+
+//所有地图信息
+message AllMapInfo {
+  string current_map_name = 2;
+  repeated OneMapInfo one_map_info_array = 3;
+}
+
+message OneMapInfo {
+  string map_name = 1;
+  MapMetaData meta_data = 2;                 //地图元数据
+  bytes bytes = 3;                           //地图数据
+  repeated GuideTask guide_task_array = 4;   //导览路线
+  repeated VirtualWall vw_array = 5;         //虚拟墙
+  Pose2D charge_station_location = 6;        //充电座位置
+  Pose2D solicit_pose = 7;                   //接待点位置
+  repeated PolyRegion noise_wipe_areas = 8;  //噪点擦除区域
+  repeated PolyRegion forbidden_zones = 9;   //禁区
+  repeated Obstacle obstacles = 10;          //障碍物
+}
+
+message MapNoiseWipeRequest {
+  string map_name = 1;                       //地图名称
+  string map_version = 2;                    //地图版本
+  repeated PolyRegion noise_wipe_areas = 3;  //擦除区域
+};
+
+message PolyRegion {
+  repeated Point2D points = 1;  // 矩形那么就是四个点
+}
+
+message OneMapInfoResponse {
+  Result result = 1;
+  OneMapInfo one_map_info = 2;
+}
+
+message AllMapInfoResponse {
+  Result result = 1;
+  AllMapInfo all_map_info = 2;
+}
+
+message Point2D {
+  float x = 1;
+  float y = 2;
+}
+
+message Pose2D {
+  float x = 1;
+  float y = 2;
+  float yaw = 3;  //单位弧度非角度
+}
+
+message Point3D {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+}
+
+message Pose3D {
+  float x = 1;
+  float y = 2;
+  float z = 3;
+  float yaw = 4;  //单位弧度非角度
+}
+
+message Line {
+  float x1 = 1;
+  float y1 = 2;
+  float x2 = 3;
+  float y2 = 4;
+}
+
+message Rectangle {
+  float x1 = 1;
+  float y1 = 2;
+  float x2 = 3;
+  float y2 = 4;
+}
+
+message VirtualWall {
+  int32 id = 1;
+  Point3D start = 2;
+  Point3D end = 3;
+  float width = 4;
+  float height = 5;
+  string attribute = 6;  // virtual_wall
+}
+
+message SetVirtualWallRequest {
+  string sender_ip = 1;
+  string map_name = 2;
+  repeated VirtualWall vw_array = 3;
+}
+
+message ForbiddenZoneRequest {
+  string map_name = 1;                      // 地图名称
+  string map_version = 2;                   // 地图版本
+  repeated PolyRegion forbidden_zones = 3;  // 多个禁区
+};
+
+message Obstacle {
+  int32 id = 1;                 // 障碍物ID
+  repeated Point2D points = 2;  // 障碍物用矩形描述
+};
+
+message ObstacleRequest {
+  string map_name = 1;              // 地图名称
+  string map_version = 2;           // 地图版本
+  repeated Obstacle obstacles = 3;  // 多个障碍物
+};
+
+message GuideTaskCmd {
+  string sender_ip = 1;
+  CMD cmd = 2;                  //指令
+  string route_name = 3;        //巡航路线
+  int32 start_point_index = 4;  //起始点的index，默认是0
+  enum CMD {
+    NONE = 0;
+    START = 1;   //开始任务
+    END = 2;     //结束任务
+    PAUSE = 3;   //暂停任务
+    RESUME = 4;  //继续任务
+  }
+}
+
+message GuideTaskState {
+  int32 target_id = 1;         //当前导航点的id
+  GUIDE_TASK_STATE state = 2;  //当前导览任务运行状态
+  string describe = 3;
+  enum GUIDE_TASK_STATE {
+    IDLE = 0;                  //巡航空闲
+    RUNNING = 1;               //巡航中
+    SUCCEED = 2;               //巡航成功
+    FAILED = 3;                //巡航失败
+    PAUSE_SUCCEED = 4;         //暂停巡航成功
+    PAUSE_FAILED = 5;          //暂停巡航失败-目前没用
+    RESUME_SUCCEED = 6;        //继续巡航成功
+    RESUME_FAILED = 7;         //继续巡航失败-目前没用
+    END_SUCCEED = 8;           //结束巡航成功
+    END_FAILED = 9;            //结束巡航失败-目前没用
+    FAILED_FOR_OBSTACLE = 10;  //因障碍物导致卡困，导览失败
+  }
+}
+
+message InitialPose {
+  string sender_ip = 1;
+  Pose2D pose = 2;
+}
+
+message MappingCmd {
+  string sender_ip = 1;
+  int32 cmd = 2;         //指令
+  string cmd_param = 3;  //保存地图参数
+  enum CMD {
+    NONE = 0;                   //没有用
+    MAPPING_MANUAL = 1;         //手动建图: 无参数
+    MAPPING_EXPAND = 2;         //拓展建图: 参数1
+    MAPPING_DISCARD = 3;        //取消建图: 无参数
+    SAVE_MAPPING_MANUAL = 4;    //保存手动建图：参数1
+    SAVE_MAPPING_EXPAND = 5;    //保存拓展建图: 无参数
+    MAPPING_MANUAL_CRADLE = 6;  //吊架推车建图: 无参数
+  }
+}
+
+message MapManagerL1 {
+  string sender_ip = 1;
+  int32 cmd = 2;
+  string cmd_param1 = 3;
+  string cmd_param2 = 4;
+  enum CMD {
+    PLACE_HOLD = 0;   //没有用
+    DELETE = 1;       //删除地图：参数1
+    RENAME = 2;       //重命名地图：参数1为旧名，参数2为新名
+    SET_DEFAULT = 3;  //设置默认地图：参数1
+  }
+}
+
+message MapManagerL2 {
+  string sender_ip = 1;
+  int32 cmd = 2;
+  string folder_l1 = 3;
+  string folder_l2 = 4;
+  enum CMD {
+    PLACE_HOLD = 0;    //没有用
+    GET_MAP_LIST = 1;  //获取地图列表: 参数1
+    DELETE = 2;        //删除地图: 参数1、参数2
+    ENABLE = 3;        //使能地图: 参数1、参数2
+  }
+}
+
+message MapManagerL2Result {
   fixed32 code = 1;
   string message = 2;
+  string enable_map = 3;
+  repeated string map_list = 4;  //获取地图列表的返回
+}
+
+message BaseMsgBool {
+  string sender_ip = 1;
+  bool data = 2;
+}
+
+message BaseMsgString {
+  string sender_ip = 1;
+  string data = 2;
+}
+
+message FaceRegisterStatus {
+  string sender_ip = 1;
+  bool success = 2;      //录入成功
+  string suggest = 3;    //动作提示，需要显示在识别窗口
+  bytes image_data = 4;  //录入成功返回的图片，即success为true时返回的图片
+}
+
+message FaceRegisterCmd {
+  string sender_ip = 1;
+  int32 cmd = 2;
+  string user_name = 3;
+  string rename_user_name = 4;
+  enum CMD {
+    START_REGISTER = 0;     //开始录入,需要user_name
+    EXIT_REGISTER = 1;      //退出录入
+    CONFIRM_REGISTER = 2;   //确定录入人脸,需要user_name
+    CANCEL_REGISTER = 3;    //取消录入人脸,需要user_name
+    RE_REGISTER_IMAGE = 4;  //添加新用户,重新录入人脸,需要user_name
+    RE_REGISTER_USER = 5;   //编辑用户,重新录入用户,需要user_name
+    DELETE_USER = 6;        //需要user_name
+    DELETE_STRANGER = 7;    //需要user_name
+    MOVE_TO_WHITELIST = 8;  //移入白名单,需要user_name
+    MOVE_TO_BLACKLIST = 9;  //移入黑名单,需要user_name
+    RENAME_USER_NAME = 10;  //需要user_name、rename_user_name
+  }
+}
+
+message UserList {
+  repeated User white_list = 1;
+  repeated User black_list = 2;
+}
+
+message User {
+  string name = 1;
+  bytes face_image = 2;
 }
 
 message DeviceSN {
   string sn = 1;
+}
+
+message SetTimeZone {
+  string sender_ip = 1;
+  string time_zone = 2;
+}
+
+message SavedWifiList {
+  repeated string ssid = 1;
+}
+
+message AbnormalInfo {
+  int32 code = 1;
+  string describe = 2;
+}
+
+message MajorAlarm {
+  int32 code = 1;
+  string name = 2;
+  string describe = 3;
+}
+
+message TTSState {
+  string tts_id = 1;
+  Status tts_status = 2;
+  bool has_duration = 3;
+  enum Status {
+    IDLE = 0; // 空闲或者播放结束
+    RUNNING = 1; // 播放中
+  }
+}
+
+message RobotState {
+  reserved 8, 9;  //考虑兼容性，8和9不再使用
+  string sender_ip = 1;
+  int32 wifi_signal_strength = 2;
+  BatteryState battery_state = 3;
+  Pose2D robot_pose = 4;
+  CheckoutMode_request.Mode robot_mode = 5;
+  bool avoidance_obstacle_on = 6;
+  repeated AbnormalInfo abnormal_info = 7;
+  bool ota_upgrading = 10;
+  bool localization_succeed = 11;
+  bool robot_selftest_finish = 12;
+  fixed32 order_id = 13;        //特技
+  fixed32 gait_id = 14;         //步态
+  MajorAlarm major_alarm = 15;  //当前严重告警，需要App做特殊处理
+  bool is_mapping = 16;         //是否在建图中
+  TTSState tts_state = 18; // 本体当前tts的状态
+}
+
+message OneSavedWifi {
+  string sender_ip = 1;
+  string ssid = 2;
+}
+
+message OtaType {
+  int32 ota_type = 1;
+  enum OTA_TYPE {
+    OTA_MANUAL = 0;
+    OTA_AUTO = 1;
+  }
+}
+
+message AdAudioItem {
+  string id = 1;  // md_ad_0 ~ md_ad_4
+  string value = 2;
+}
+message SkillAudioItem {
+  string id = 1;  // md_ad_0 ~ md_ad_4
+  string value = 2;
+  fixed32 order_id = 3;
+}
+message CustomAudio {
+  enum OPType {
+    NONE = 0;
+    ADD = 1;
+    DEL = 2;
+    MOD = 3;
+  }
+  int32 op_type = 1;
+  repeated AdAudioItem adContents = 2;
+  repeated SkillAudioItem skillContents = 3;
+}
+
+message SetOtaTypeReq {
+  string sender_ip = 1;
+  OtaType ota_type = 2;
+}
+
+message GetOtaTypeRes {
+  OtaType ota_type = 1;
+  Result result = 2;
+}
+
+message CheckUpdate {
+  string dev_sn = 1;
+  string current_version = 2;
+  Result result = 3;
+}
+
+message OtaRequest {
+  string sender_ip = 1;
+  string url = 2;
+  string new_version = 3;
+}
+
+message UpdateState {
+  string sender_ip = 1;
+  int32 pkg_total = 2;           //总包数
+  int32 pkg_current = 3;         //当前包数
+  int32 ota_state = 4;           //升级状态，如下
+  int32 download_progress = 5;   //下载进度
+  string ota_state_details = 6;  // OTA状态详情
+  enum OTA_STATE {
+    OTA_IDLE = 0;
+    OTA_PREPARE = 1;
+    OTA_DOWNLOAD_START = 2;    //开始下载
+    OTA_DOWNLOAD_SUCCESS = 3;  //下载成功
+    OTA_UPDATING = 4;          //升级中
+    OTA_SUCCESS = 5;           //升级成功
+    OTA_FAIL = 6;              //升级失败
+  }
+}
+
+message ScratchCode {
+  string vp_task_id = 1;  // 任务id
+  string code = 2;        // 代码
+  string name = 3;        // 任务名称
+}
+
+message ScracthStopReuqest {
+  string vp_task_id = 1;  // 任务id
+}
+
+message ScratchRunRequest {
+  string sender_ip = 1;
+  ScratchCode code = 2;                     // 代码
+  string schdule_time = 3;                  // 定时时间,如果是一次性任务，为空 "", 如果是每天任务，格式为"HH:MM:SS"
+  ScratchRunScheudleType schdule_type = 4;  // 定时类型
+  enum ScratchRunScheudleType {
+    ONCE = 0;              // 一次
+    REPEAT_EVERY_DAY = 1;  // 每天
+    NOW = 2;               // 立即
+  };
+}
+
+message ScratchRuningStatus {
+  enum ScratchRunStatus {
+    IDLE = 0;     // 空闲
+    RUNNING = 1;  // 运行中
+    ERROR = 3;    // 异常
+  };
+  ScratchRunStatus status = 1;  // 任务状态
+  ScratchCode code = 2;         // 任务代码, 只有在status为RUNNING | Error 时才有效
+}
+
+message DeleteMediaFile {
+  string sender_ip = 1;
+  int32 media_file_type = 2;
+  repeated string media_file_name = 3;
+}
+
+message CalibrationState {
+  enum State {
+    CALIBRATING = 0;
+    SUCCESS = 1;
+    FAILED = 2;
+  }
+
+  string sender_ip = 1;
+  State state = 2;
+  string message = 3;
+}
+
+message MocapCmd {
+  enum MOCAP_CMD {
+    NONE = 0;
+    START = 1;
+    STOP = 2;
+  }
+
+  MOCAP_CMD mocap_cmd = 1;
+  string mocap_ip = 2;
+}
+
+message MocapState {
+  int32 state = 1;
+  string describe = 2;
+  enum MOCAP_STATE {
+    IDLE = 0;
+    RUNNING = 1;
+    SUCCEED = 2;
+    FAILED = 3;
+  }
 }
 
 message VersionNum {
@@ -41,7 +1103,457 @@ message VersionNum {
   int32 num = 2;
 }
 
-message CheckConfigsUpdateResponse {
+message GuideActionEntity {
+  fixed32 id = 1;           //唯一值标志，用于识别动作，不能为0
+  string name = 2;          //动作名称，可以国际化动态显示内容
+  int32 play_duration = 3;  //视频播放时长，单位秒
+  string play_url = 4;      //视频播放url
+  string cover_image = 5;   //封面image
+}
+
+message GuideExpressionEntity {
+  fixed32 id = 1;           //唯一值标志，用于识别表情，不能为0
+  string name = 2;          //表情名称，可以国际化动态显示内容
+  int32 play_duration = 3;  //视频播放时长，单位秒
+  string play_url = 4;      //视频播放url
+  string cover_image = 5;   //封面image
+}
+
+message GuideActionsResponse {
   Result result = 1;
-  string version = 2;
+  repeated GuideActionEntity guide_actions = 2;
+}
+
+message GuideExpressionsResponse {
+  Result result = 1;
+  repeated GuideExpressionEntity expressions = 2;
+}
+
+//智能大屏Entity
+message SmartScreenEntity {
+  string id = 1;
+  string screen_ip = 2;                            //大屏ip
+  repeated SmartScreenVideoEntity video_list = 3;  //视频列表
+}
+
+message SmartScreenVideoEntity {
+  string id = 1;
+  bool enable = 2; //是否启用视频
+  int32 port = 3; //视频端口
+  fixed64 play_duration = 4; //视频总时长，单位是秒
+  repeated string cmd_list = 5; //视频控制指令列表，固定为4个，按顺序分别是play、pause、resume、stop
+  PlayLocationEntity location = 6; //视频位置
+}
+
+//视频或者接待的位置，在某段语音前或后进行
+message PlayLocationEntity{
+  string audio_id = 1; //语音ID
+  Type location_type = 2; //位置类型, 在语音前还是后进行
+  enum Type{
+    BeforeTTS = 0;
+    AfterTTS = 1;
+  }
+}
+
+message GuideVipEntity {
+  string id = 1;
+  uint32 play_duration = 2;//贵宾接待时长
+  repeated string vip_people = 3; //贵宾名单, 存储贵宾的唯一标识id
+  PlayLocationEntity location = 4; //贵宾接待位置
+}
+
+//获取Vip管理库全部内容
+message VipLibResponse {
+  Result result = 1;
+  repeated VipLibResponseEntity vips = 2;
+}
+
+message ImageData {
+  bytes data = 1; // 图像数据
+  string fmt = 2; // 格式，"png" "jpg"
+  int32 img_w = 3; // 分辨率：宽
+  int32 img_h = 4; // 分辨率：高
+  int32 chann = 5; // 通道数
+}
+
+message VipFaceImgs {
+  Result result = 1;
+  repeated ImageData face_images = 2;
+}
+
+//新建Vip客户的request
+message VipClientCreateRequest {
+  string id = 1; //唯一标识id
+  string name = 2; //客户的名字
+  int32 interactive_times = 3; //互动次数
+}
+
+//编辑Vip客户的Request
+message VipClientEditRequest{
+  string id = 1; //唯一标识id
+  EditType edit_type = 2; //编辑的类型
+  string content = 3; //文本相关的编辑内容，包括客户名称和互动文案
+  int32 times = 4; //互动次数
+  bytes face_image = 5; //人像照片数据，是jpg格式, 用来新增人像照片
+  string face_picture_url = 6; //人像照片Url，用来删除对应的照片
+  enum EditType{
+    NONE = 0; //无用
+    MODIFY_NAME = 1; //修改客户名称
+    MODIFY_RECEPTION_TEXT = 2; //修改互动文案
+    MODIFY_RECEPTION_TIMES = 3; //修改每天互动次数
+    ADD_PICTURE = 4; //添加新的人像照片
+    DELETE_PICTURE = 5; //删除对应照片url的人像照片
+    DELETE_CLIENT = 6; //直接删除整个客户
+  }
+}
+
+message VipLibResponseEntity {
+  string id = 1; //唯一标志id
+  string name = 2; //姓名
+  repeated string image_url_array = 3; //人脸图片url, 支持多张, 可实时预览
+  string interactive_content = 4; //互动内容
+  int32 interactive_times = 5; //互动次数
+}
+
+//导览航点航线线编辑
+message GuidePointLineBehaviour {
+  int32 head_lag_time = 1;                     // 任务开始前睡眠, 单位秒
+  int32 tail_lag_time = 2;                     // 任务结束后睡眠, 单位秒
+  repeated GuideAudioActionEntity audio_actions = 3;    // 语音，同时包含动作和表情；航线只有一个
+  bool smart_screen_enabled = 4;          // 是否显示智能大屏，只有航点有用，航线忽略
+  SmartScreenEntity smart_screen_entity = 5; // 智能大屏配置，只有航点有用，航线忽略
+  bool interrupt_audio = 6;                    // 是否打断语音播放，只有Line有用，Point忽略
+  bool vip_reception_enabled = 7;            // 是否开启贵宾接待，只有Point有用，Line忽略
+  GuideVipEntity vip_entity = 8; // 贵宾接待配置，只有Point有用，Line忽略
+}
+
+message GuideAudioActionEntity {
+  string id = 1;                                    //唯一值
+  string audio_id = 2;                              //语音ID
+  string audio_content = 3;                         // 语音内容
+  fixed64 play_duration = 4;                        //语音时长预估（试听播放完会是精确时长）
+  repeated GuideActionBehaviour guide_actions = 5;  // 动作列表
+  int32 face_id = 6;                                // 表情ID
+  bool auto_gen_action = 7;                         // 是否自动生成动作，只有Point有用，Line忽略
+  GuideActionBehaviour auto_gen_pre_action = 8;     //自动生成的前置动作，只有Point有用，只有智能生成开启有用
+  GuideActionBehaviour auto_gen_post_action = 9;    //自动生成的后置动作，只有Point有用，只有智能生成开启有用
+}
+
+message GuideActionBehaviour {
+  string id = 1;              //唯一值
+  fixed32 action_id = 2;      //实际的动作id
+  int32 action_interval = 3;  //实际的动作间隔
+}
+
+message PointTask {
+  int32 id = 1;
+  string name = 2;
+  Pose2D pose = 3;
+  optional GuidePointLineBehaviour point_behav = 4;  // 航点行为（导览模式下）
+  optional GuidePointLineBehaviour line_behav = 5;   // 航线行为（导览模式下）。航线Line定义：上一个点到当前航点的连线
+}
+
+message GuideTask {
+  string id = 1;  //定义的taskID唯一值
+  string name = 2;
+  repeated PointTask points = 3;
+}
+
+message UpdateGuideTask {
+  string map_name = 1;
+  repeated GuideTask tasks = 2;
+}
+
+message UpdateGuideTaskResponse {
+  Result result = 1;
+}
+
+message UpdateTts {
+  string id = 1;
+  string content = 2;
+}
+
+message TtsActionEntity {
+  string id = 1;
+  Action action = 2;
+  enum Action {
+    PLAY = 0;
+    STOP = 1;
+  }
+}
+
+message CtrlTtsResponse {
+  Result result = 1;
+  State state = 2;            //当前播报状态
+  bool hasExactDuration = 3;  //是否有精确时长
+  enum State {
+    NONE = 0;      //播放未开始
+    RUNNING = 1;   //播放中
+    COMPLETE = 2;  //播放结束
+  }
+}
+
+message TtsDurationResponse {
+  Result result = 1;
+  fixed64 play_duration = 2;  //时长预估（试听播放完会是精确时长）
+}
+
+enum BridgeSwitchType {
+  BridgeSwitchType_UNKNOWN = 0;
+  BridgeSwitchType_LIDAR = 1;
+  BridgeSwitchType_Binocular = 2;
+  BridgeSwitchType_HEAD_RGBD = 3;
+  BridgeSwitchType_AUDIO_STREAM = 4;
+  BridgeSwitchType_SPEECH_STATE = 5;
+  BridgeSwitchType_MAPPING_POINT_CLOUD_MAP = 6;
+  BridgeSwitchType_ODOM = 7;
+}
+
+message BridgeSwitchStatus {
+  BridgeSwitchType type = 1;
+  bool is_active = 2;
+}
+
+message BridgeSwitchRequest {
+  string sender_ip = 1;
+  repeated BridgeSwitchStatus status = 2;
+}
+
+message BridgeSwitchResponse {
+  repeated BridgeSwitchStatus status = 1;
+}
+
+message HeadMoveRequest {
+  string sender_ip = 1;
+  float shake_angle = 2;  // 摇头角度，单位：弧度
+  float nod_angle = 3;    // 点头角度，单位：弧度
+}
+
+// 欧拉角 (roll, pitch, yaw)
+message Quaternion {
+  float roll = 1;
+  float pitch = 2;
+  float yaw = 3;
+}
+
+// 三维向量 (x, y, z)
+message Vector3 {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+}
+
+// SLAM模式
+enum SlamMode {
+  SLAM_IDLE = 0;            // 待机模式
+  SLAM_MAPPING = 1;         // 建图模式
+  SLAM_LASER_ODOMETRY = 2;  // 激光里程计模式
+  SLAM_LOCALIZATION = 3;    // 定位模式
+  SLAM_MAP_EXPANDING = 4;   // 扩展建图模式
+}
+
+// 运行配置：选择模式 +（在定位模式下）复用地图路径
+message SetSlamModeRequest {
+  string sender_ip = 1;
+  SlamMode mode = 2;           // SLAM模式
+  string reused_map_path = 3;  // 仅在 mode == LOCALIZATION 时生效，其它模式忽略
+}
+
+// 导航模式
+enum NavMode {
+  NAV_IDLE = 0;      // 待机模式
+  NAV_GRID_MAP = 1;  // 基于栅格地图导航模式
+}
+
+// 设置导航模式请求
+message SetNavModeRequest {
+  string sender_ip = 1;
+  NavMode mode = 2;  // 导航模式
+  string dir = 3;    // 地图/虚拟墙相关文件存放路径
+}
+
+// 设置目标点并开始导航请求
+message SetTargetGoalRequest {
+  string sender_ip = 1;
+  int32 goal_id = 2;           // 目标点ID
+  string frame_id = 3;         // 目标点所在坐标系
+  Vector3 position = 4;        // 目标位置
+  Quaternion orientation = 5;  // 目标姿态
+}
+
+// 导航指令
+enum TaskCmd {
+  DEFAULT = 0;  // 默认
+  PAUSE = 1;    // 停止
+  RESUME = 2;   // 恢复
+  CANCEL = 3;   // 取消
+}
+
+// 导航任务控制请求
+message SendNavTaskCmdRequest {
+  string sender_ip = 1;
+  TaskCmd cmd = 2;  // 导航指令
+}
+
+// 全量点云地图数据
+message getPointCloudMapResponse {
+  Result result = 1;
+  PointCloud2 data = 2;
+}
+
+// 感知开关请求
+message enablePerceptionRequest {
+  string sender_ip = 1;
+  bool is_active = 2;
+}
+
+message TrajUnit {
+  string filename = 1;         //轨迹文件名称
+  int32 traj_duration = 2;     //轨迹时长，单位秒
+  string last_modify_time = 3; //最后修改时间
+  string cover_image = 4;      //封面图片url
+}
+
+message TrajListResponse {
+  Result result = 1;
+  repeated TrajUnit oem_traj = 2;   //默认轨迹文件名称列表
+  repeated TrajUnit user_traj = 3;   //用户轨迹文件名称列表
+}
+
+message TrajDeleteRequest {
+  repeated string traj_filename = 1;   //轨迹文件名称
+}
+
+message TrajDetailRequest {
+  string traj_filename = 1;  //轨迹文件名称：可能是原始轨迹，也可能是优化轨迹文件
+}
+
+enum TRAJ_DISPLAY_MODE {
+  DISPLAY_MODE_UNKNOWN = 0;  // 未知模式
+  REMOTE = 1;  // 遥控模式
+  GUIDE = 8;  // 导览模式
+}
+
+message TrajDetailResponse {
+  Result result = 1;
+  string traj_filename = 2;  // 轨迹文件名称
+  float speed = 3;           // 速率 0.7 - 1.3
+  int32 smooth_level = 4;    // 平滑等级： 0: 不平滑， 1: 低， 2: 中， 3: 高
+
+  fixed32 traj_duration = 6;   // 轨迹时长，单位秒
+  string audio_content = 7;    // 语音内容
+  fixed32 audio_duration = 8;  // 语音时长
+  string audio_id = 9;
+  repeated TRAJ_DISPLAY_MODE display_mode = 10;  // 显示模式
+}
+
+message TrajGenRequest {
+  int32 cmd = 1;
+  repeated bool drag_parts = 3;  //录制部位标志：长度4[左臂, 右臂, 头部, 腰部] false不录制, true录制
+  enum CMD {
+    DEFAULT = 0;  //默认值
+    START = 1;    //开始拖动示教:参数"drag_parts"
+  }
+}
+
+message TrajGenResponse {
+  int32 cmd_ack = 1;
+  Result result = 2;
+  float elapsed_time = 3;  //拖动示教已持续时间（单位: 秒）
+  float duration = 4;      //拖动示教总时间（单位: 秒）
+  bool finished = 5;       //任务结束
+}
+
+message TrajGenCmdRequest {
+  int32 cmd = 1;
+  string file_name = 2;        // 要保存的原始轨迹文件名称
+  enum CMD {
+    DEFAULT = 0;  //默认值
+    INIT_POSE_CHECK = 1; //初始化姿态检查:无参数
+    STOP = 2;     //结束拖动示教:无参数
+    SAVE = 3;     //保存当前轨迹:参数"file_name"
+  }
+}
+
+message TrajGenCmdResponse{
+  Result result = 1;
+  float duration = 2;   //轨迹时长，单位秒
+}
+
+//app点击“保存设置”-调用轨迹优化-操作直接保存优化后轨迹
+message TrajOptRequest {
+  string old_traj_filename = 1;  //修改前轨迹文件名称：可能是原始轨迹，也可能是优化轨迹文件
+  string new_traj_filename = 2;  //修改后轨迹文件名称：用于保存优化轨迹文件名称
+
+  int32 mode = 3;            //优化模式：1: 拖动示教 （后续待开发）
+  float speed = 4;           // 速率 0.7 - 1.3
+  int32 smooth_level = 5;    // 平滑等级： 0: 不平滑， 1: 低， 2: 中， 3: 高
+
+  fixed32 traj_duration = 6;   // 轨迹时长，单位秒
+  string audio_content = 7;    // 语音内容
+  fixed32 audio_duration = 8;  // 语音时长
+  string audio_id = 9;
+  repeated TRAJ_DISPLAY_MODE display_mode = 10;  // 显示模式
+  SAVE_MODE save_mode = 11;  // 保存模式
+
+  enum SAVE_MODE {
+    SAVE_REPLACE = 0;  // 替换保存
+    SAVE_AS = 1;  // 另存为
+  }
+}
+
+//app点击“机身特技展示”-播放轨迹
+message TrajPlayRequest {
+  int32 cmd = 1;
+  string file_name = 2; // 轨迹文件名：可能是原始轨迹，也可能是优化轨迹文件
+  float speed = 3;           // 播放速率 0.7 - 1.3
+  int32 smooth_level = 4;    // 平滑等级： 0: 不平滑， 1: 低， 2: 中， 3: 高
+
+  string audio_content = 5;    // 语音内容
+  string audio_id = 6;    // 语音id
+
+  enum CMD {
+    DEFAULT = 0;  //默认值
+    PLAY = 1;     //开始播放:参数"file_name、speed、smooth_level"
+  }
+}
+
+message TrajPlayResponse {
+  int32 cmd_ack = 1;
+  Result result = 2;
+  float progress = 3;  //播放进度 [0.0, 1.0]
+  bool finished = 4; //任务结束
+}
+
+message TrajPlayCmdRequest {
+  int32 cmd = 1;
+
+  string audio_content = 2;    // 语音内容
+  string audio_id = 3;    // 语音id
+
+  enum CMD {
+    DEFAULT = 0;  //默认值
+    PAUSE = 1;    //暂停播放
+    RESUME = 2;   //继续播放
+    RESET = 3;    //复位(暂停后使用)
+  }
+}
+
+message MovementRequest {
+  int32 movement_id = 1; //全身动作id
+}
+
+message MovementResponse {
+  Result result = 1;
+  int32 movement_id = 2; //动作id
+  bool finished = 3;   //动作是否结束
+}
+
+message MovementMusicResponse {
+  Result result = 1;
+  bool enable_music = 2;
+}
+
+message MovementMusicRequest {
+  bool enable_music = 1;
 }

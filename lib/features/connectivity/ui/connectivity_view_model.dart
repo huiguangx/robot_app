@@ -1,4 +1,4 @@
-import '../../../data/repositories/eame_app_repository.dart';
+import '../../../data/repositories/eame/system_repo.dart';
 import '../../../data/services/rpc_result.dart';
 import '../../../shared/utils/base_view_model.dart';
 
@@ -37,7 +37,7 @@ class _Probe {
 }
 
 class ConnectivityViewModel extends BaseViewModel {
-  final EameAppRepository? _repo;
+  final SystemRepo? _repo;
 
   ConnectivityViewModel(this._repo);
 
