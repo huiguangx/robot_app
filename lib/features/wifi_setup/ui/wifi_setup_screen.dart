@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/repositories/robot_repository.dart';
 import '../../../shared/utils/l10n_extension.dart';
 import '../../../shared/utils/theme_extension.dart';
 import '../../../shared/widgets/mascot_avatar.dart';
@@ -16,9 +15,7 @@ class WifiSetupScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) => WifiSetupViewModel(
-        repository: ctx.read<RobotRepository>(),
-      ),
+      create: (_) => WifiSetupViewModel(),
       child: const _WifiSetupBody(),
     );
   }

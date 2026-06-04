@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/repositories/robot_repository.dart';
+import '../../../data/repositories/eame_app.dart';
 import '../../../shared/utils/l10n_extension.dart';
 import '../../../shared/utils/theme_extension.dart';
 import '../../../shared/widgets/language_toggle.dart';
@@ -24,13 +24,15 @@ class HomeScreen extends StatelessWidget {
             ? l10n.homeGreetingAfternoon
             : l10n.homeGreetingEvening;
 
-    RobotRepository? repo;
+    // Presence probe for the status dot: EameApp is registered in main.dart
+    // when a backend is configured, absent in pure-UI previews.
+    EameApp? backend;
     try {
-      repo = context.read<RobotRepository>();
+      backend = context.read<EameApp>();
     } catch (_) {
-      repo = null;
+      backend = null;
     }
-    final isSimulated = repo == null;
+    final isSimulated = backend == null;
 
     return Scaffold(
       body: SafeArea(

@@ -24,9 +24,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Dependency injection** happens once in `lib/main.dart` via `MultiProvider`:
 - `LocaleController` (ChangeNotifier) — app-wide `Locale` override read by `MyApp` to drive `MaterialApp.router.locale`.
 - `GrpcService` — long-lived, lazy `ClientChannel` to `localhost:50051` (insecure). Inject this, not channels directly.
-- `RobotRepository` — wraps `GrpcService.robotClient` and is what feature VMs depend on.
+- `EameApp` — facade aggregating the per-domain repos (`system`, `motion`, `map`, `guide`, `faceVip`, `media`, `traj`); this is what feature VMs depend on for unary/on-demand RPCs.
+- `RobotStateStore` (ChangeNotifier) — single owner of the long-lived `subscribeRobotState` server stream; widgets `watch` it instead of opening their own streams.
 
-**gRPC layer.** Proto schema is `proto/robot.proto` (RobotService: `ConfigureWifi`, `SendCommand`, `WatchStatus` stream, `GetRobotInfo`). Generated code in `lib/generated/` is committed and regenerated via `make proto`. `RobotRepository` mixes in `RpcErrorHandler.safeCall` (`lib/data/services/rpc_result.dart`), which converts unary RPCs into a sealed `RpcResult<T>` (`RpcSuccess` / `RpcFailure`). Streaming RPCs (e.g. `watchStatus`) bypass `safeCall` and surface raw streams. VMs that take a `RobotRepository?` should treat `null` as "no backend, simulate" — see `WifiSetupViewModel`.
+**gRPC layer.** Proto schema is `proto/eame_app.proto` (`EameApp` service). Generated code in `lib/generated/` is committed and regenerated via `make proto`. Per-domain repos extend `EameRepoBase` (`lib/data/repositories/eame/`), which mixes in `RpcErrorHandler.safeCall` (`lib/data/services/rpc_result.dart`) — converting unary RPCs into a sealed `RpcResult<T>` (`RpcSuccess` / `RpcFailure`) — and adds `unwrap` to fold an embedded business `Result` (code ≠ 0) into an `RpcFailure`. Streaming RPCs are returned as raw `Stream<T>` and the consumer manages the subscription. `controller` and `wifi_setup` are currently pure-UI/simulated screens with no backend wiring (Wi-Fi is provisioned over BLE, not gRPC); the controller's robot control is a future task.
 
 **Localization.** Two locales: `en`, `zh`. Access strings via `context.l10n` (extension in `lib/shared/utils/l10n_extension.dart`) which returns `AppLocalizations`. When a model needs to expose localized text without depending on `BuildContext` (e.g. `OnboardingStep`), store `String Function(AppLocalizations)` callbacks instead of raw strings.
 

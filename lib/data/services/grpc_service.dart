@@ -2,7 +2,6 @@ import 'package:grpc/grpc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../generated/eame_app.pbgrpc.dart';
-import '../../generated/robot.pbgrpc.dart';
 
 /// Long-lived gRPC connection holder.
 ///
@@ -17,7 +16,6 @@ import '../../generated/robot.pbgrpc.dart';
 /// robot on the next launch.
 class GrpcService {
   ClientChannel? _channel;
-  RobotServiceClient? _robotClient;
   EameAppClient? _eameAppClient;
 
   final List<void Function()> _onChannelReplaced = [];
@@ -40,9 +38,6 @@ class GrpcService {
     return _channel!;
   }
 
-  RobotServiceClient get robotClient =>
-      _robotClient ??= RobotServiceClient(channel);
-
   EameAppClient get eameAppClient =>
       _eameAppClient ??= EameAppClient(channel);
 
@@ -62,7 +57,6 @@ class GrpcService {
     if (host == this.host && port == this.port && _channel != null) return;
     final old = _channel;
     _channel = null;
-    _robotClient = null;
     _eameAppClient = null;
     this.host = host;
     this.port = port;
@@ -107,7 +101,6 @@ class GrpcService {
   Future<void> dispose() async {
     await _channel?.shutdown();
     _channel = null;
-    _robotClient = null;
     _eameAppClient = null;
     _onChannelReplaced.clear();
   }

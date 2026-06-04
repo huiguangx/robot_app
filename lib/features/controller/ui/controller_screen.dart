@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/repositories/robot_repository.dart';
 import '../../../shared/utils/l10n_extension.dart';
 import 'controller_view_model.dart';
 import 'widgets/action_button_cluster.dart';
@@ -17,17 +16,7 @@ class ControllerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) {
-        // Repository is provided in main.dart, but tolerate its absence so the
-        // screen still works in pure-UI previews / simulated mode.
-        RobotRepository? repo;
-        try {
-          repo = ctx.read<RobotRepository>();
-        } catch (_) {
-          repo = null;
-        }
-        return ControllerViewModel(repository: repo);
-      },
+      create: (_) => ControllerViewModel(),
       child: const _ControllerBody(),
     );
   }

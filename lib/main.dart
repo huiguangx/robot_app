@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'data/repositories/eame_app.dart';
-import 'data/repositories/robot_repository.dart';
 import 'data/services/endpoint_resolver.dart';
 import 'data/services/grpc_service.dart';
 import 'data/stores/robot_state_store.dart';
@@ -21,7 +20,6 @@ Future<void> main() async {
 
   final grpcService =
       GrpcService(host: resolved.host, port: resolved.port);
-  final robotRepository = RobotRepository(grpcService);
   final eameApp = EameApp(grpcService);
   final robotStateStore = RobotStateStore(grpcService);
 
@@ -35,7 +33,6 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => LocaleController()),
         ChangeNotifierProvider(create: (_) => BlocksViewModel()),
         Provider.value(value: grpcService),
-        Provider.value(value: robotRepository),
         Provider.value(value: eameApp),
         ChangeNotifierProvider.value(value: robotStateStore),
       ],

@@ -1,18 +1,16 @@
-import '../../../data/repositories/robot_repository.dart';
-import '../../../data/services/rpc_result.dart';
 import '../../../shared/utils/base_view_model.dart';
 
 enum WifiSetupState { input, sending, success, failed }
 
+/// Wi-Fi provisioning happens over BLE during the bluetooth → wifi-setup flow,
+/// not over gRPC. The BLE write isn't wired yet, so [submit] simulates a
+/// successful provision; swap the delay for the real BLE characteristic write
+/// when the bluetooth layer lands.
 class WifiSetupViewModel extends BaseViewModel {
-  final RobotRepository? _repository;
-
   String _ssid = '';
   String _password = '';
   WifiSetupState _state = WifiSetupState.input;
   String? _errorMessage;
-
-  WifiSetupViewModel({RobotRepository? repository}) : _repository = repository; // ignore: prefer_initializing_formals
 
   String get ssid => _ssid;
   String get password => _password;
@@ -36,23 +34,9 @@ class WifiSetupViewModel extends BaseViewModel {
     _errorMessage = null;
     notifyListeners();
 
-    if (_repository != null) {
-      final result = await _repository.configureWifi(
-        ssid: _ssid,
-        password: _password,
-      );
-      switch (result) {
-        case RpcSuccess():
-          _state = WifiSetupState.success;
-        case RpcFailure(:final message):
-          _state = WifiSetupState.failed;
-          _errorMessage = message;
-      }
-    } else {
-      // Simulated: no server available
-      await Future.delayed(const Duration(seconds: 2));
-      _state = WifiSetupState.success;
-    }
+    // TODO(ble): write SSID/password to the robot over BLE. Simulated for now.
+    await Future.delayed(const Duration(seconds: 2));
+    _state = WifiSetupState.success;
     notifyListeners();
   }
 
