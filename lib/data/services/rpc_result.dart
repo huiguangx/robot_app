@@ -1,6 +1,8 @@
 import 'package:grpc/grpc.dart';
 import 'package:protobuf/protobuf.dart' show GeneratedMessage;
 
+import '../../shared/utils/app_logger.dart';
+
 sealed class RpcResult<T> {
   const RpcResult();
 }
@@ -24,8 +26,11 @@ mixin RpcErrorHandler {
       final result = await call();
       return RpcSuccess(result);
     } on GrpcError catch (e) {
+      log.w('RPC failed: ${e.message ?? 'unknown'} (code=${e.code})',
+          category: 'grpc');
       return RpcFailure(e.message ?? 'Unknown gRPC error', code: e.code);
     } catch (e) {
+      log.w('RPC failed: $e', category: 'grpc');
       return RpcFailure(e.toString());
     }
   }

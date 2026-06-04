@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,36 +9,66 @@ import 'data/services/endpoint_resolver.dart';
 import 'data/services/grpc_service.dart';
 import 'data/stores/robot_state_store.dart';
 import 'features/blocks/ui/blocks_view_model.dart';
+import 'shared/crash/crash_reporter.dart';
+import 'shared/crash/log_only_crash_reporter.dart';
 import 'shared/locale/locale_controller.dart';
+import 'shared/utils/app_logger.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // Install crash reporting + structured logging before anything else, then run
+  // the app inside a guarded zone so *every* uncaught error is funneled to the
+  // same reporter. Today the reporter only logs (LogOnlyCrashReporter); swap in
+  // a SentryCrashReporter here once the self-hosted endpoint is ready.
+  const CrashReporter reporter = LogOnlyCrashReporter();
+  AppLog.attachCrashReporter(reporter);
 
-  // Resolve the gRPC endpoint at startup. Priority: persisted override → mDNS
-  // (off by default) → --dart-define=ROBOT_HOST=... → localhost:50051.
-  final resolved = await EndpointResolver.resolve();
-  debugPrint(
-      '[gRPC] EameApp ${resolved.host}:${resolved.port} (source=${resolved.source.name})');
+  // Flutter framework errors (build/layout/paint).
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    reporter.captureException(details.exception, details.stack, fatal: true);
+  };
 
-  final grpcService =
-      GrpcService(host: resolved.host, port: resolved.port);
-  final eameApp = EameApp(grpcService);
-  final robotStateStore = RobotStateStore(grpcService);
+  runZonedGuarded(
+    () async {
+      WidgetsFlutterBinding.ensureInitialized();
 
-  // Re-subscribe long-lived streams whenever the channel is replaced
-  // (debug-settings override, mDNS-driven robot switch).
-  grpcService.addOnChannelReplaced(robotStateStore.onChannelReplaced);
+      // Async errors not tied to a widget (futures, streams, platform).
+      WidgetsBinding.instance.platformDispatcher.onError = (error, stack) {
+        reporter.captureException(error, stack, fatal: true);
+        return true;
+      };
 
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => LocaleController()),
-        ChangeNotifierProvider(create: (_) => BlocksViewModel()),
-        Provider.value(value: grpcService),
-        Provider.value(value: eameApp),
-        ChangeNotifierProvider.value(value: robotStateStore),
-      ],
-      child: const MyApp(),
-    ),
+      // Resolve the gRPC endpoint at startup. Priority: persisted override →
+      // mDNS (off by default) → --dart-define=ROBOT_HOST=... → localhost:50051.
+      final resolved = await EndpointResolver.resolve();
+      log.i(
+        'gRPC endpoint → ${resolved.host}:${resolved.port} '
+        '(source=${resolved.source.name})',
+        category: 'grpc',
+      );
+
+      final grpcService =
+          GrpcService(host: resolved.host, port: resolved.port);
+      final eameApp = EameApp(grpcService);
+      final robotStateStore = RobotStateStore(grpcService);
+
+      // Re-subscribe long-lived streams whenever the channel is replaced
+      // (debug-settings override, mDNS-driven robot switch).
+      grpcService.addOnChannelReplaced(robotStateStore.onChannelReplaced);
+
+      runApp(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => LocaleController()),
+            ChangeNotifierProvider(create: (_) => BlocksViewModel()),
+            Provider.value(value: grpcService),
+            Provider.value(value: eameApp),
+            ChangeNotifierProvider.value(value: robotStateStore),
+          ],
+          child: const MyApp(),
+        ),
+      );
+    },
+    (error, stack) => reporter.captureException(error, stack, fatal: true),
   );
 }

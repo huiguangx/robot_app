@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../generated/eame_app.pbgrpc.dart';
+import '../../shared/utils/app_logger.dart';
 import '../services/grpc_service.dart';
 
 /// Single owner of the long-lived `subscribeRobotState` stream.
@@ -87,6 +88,8 @@ class RobotStateStore extends ChangeNotifier {
     if (_disposed) return;
     _connectionError = error;
     notifyListeners();
+    log.w('robot state stream lost: $error — retrying in '
+        '${_backoff.inMilliseconds}ms', category: 'robot-state');
     _reconnectTimer = Timer(_backoff, () {
       if (_disposed) return;
       _backoff = Duration(

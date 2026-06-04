@@ -6,6 +6,7 @@ import 'package:flutter_blockly/flutter_blockly.dart' hide Theme;
 import 'package:flutter_blockly/flutter_blockly.dart' as fb show Theme;
 import 'package:provider/provider.dart';
 
+import '../../../shared/utils/app_logger.dart';
 import '../../../shared/utils/l10n_extension.dart';
 import '../data/robot_blocks.dart';
 import 'blocks_view_model.dart';
@@ -226,7 +227,7 @@ for (const t of $types) {
                   script: injectScript,
                   initial: _initialJson,
                   onChange: (data) => vm.onWorkspaceChanged(data.json),
-                  onError: (err) => debugPrint('[blockly] $err'),
+                  onError: (err) => log.w('[blockly] $err', category: 'blocks'),
                 );
               },
             ),

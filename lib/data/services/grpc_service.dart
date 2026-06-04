@@ -2,6 +2,7 @@ import 'package:grpc/grpc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../generated/eame_app.pbgrpc.dart';
+import '../../shared/utils/app_logger.dart';
 
 /// Long-lived gRPC connection holder.
 ///
@@ -55,6 +56,7 @@ class GrpcService {
   /// Idempotent: a no-op if the target is unchanged.
   Future<void> reconnect({required String host, int port = 50051}) async {
     if (host == this.host && port == this.port && _channel != null) return;
+    log.i('gRPC reconnect → $host:$port (was $endpoint)', category: 'grpc');
     final old = _channel;
     _channel = null;
     _eameAppClient = null;
