@@ -5,7 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 - `flutter pub get` — fetch dependencies
-- `flutter run` — run on the default device (add `-d <device>` to pick one)
+- `flutter run` — run on the default device (add `-d <device>` to pick one). Bare run defaults to the **dev** flavor via `lib/main.dart`.
+- **Flavors**: three environments (`dev`/`staging`/`prod`) — see `docs/flavors.md`. To run/build a specific one you MUST pass both `--flavor` and the entrypoint, e.g. `flutter run --flavor dev -t lib/main_dev.dart` or `flutter build apk --release --flavor prod -t lib/main_prod.dart`. Android applicationIds: `com.magiclab.robot[.dev|.staging]`.
 - `flutter analyze` — static analysis (uses `flutter_lints` via `analysis_options.yaml`)
 - `flutter test` — run the full test suite
 - `flutter test test/widget_test.dart --plain-name "<name>"` — run a single test

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
 
 import '../crash/crash_reporter.dart';
@@ -23,7 +22,6 @@ class AppLog {
   CrashReporter? _crash;
 
   final Logger _logger = Logger(
-    level: kReleaseMode ? Level.warning : Level.debug,
     printer: PrettyPrinter(
       methodCount: 0,
       errorMethodCount: 8,
@@ -38,6 +36,13 @@ class AppLog {
   /// Safe to call once during startup, before [runApp].
   static void attachCrashReporter(CrashReporter reporter) {
     _instance._crash = reporter;
+  }
+
+  /// Set verbosity from the active flavor: verbose → debug-and-up, otherwise
+  /// warnings-and-up. Defaults (before this is called) to debug in debug builds
+  /// and warning in release builds.
+  static void setVerbose(bool verbose) {
+    Logger.level = verbose ? Level.debug : Level.warning;
   }
 
   void d(String message) => _logger.d(message);

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.my_app"
+    namespace = "com.magiclab.robot"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,14 +15,34 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.my_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        applicationId = "com.magiclab.robot"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // One flavor per environment. The suffix lets all three coexist on one
+    // device; manifestPlaceholders["appName"] drives the launcher label
+    // (consumed by android:label in AndroidManifest.xml). Keep these flavor
+    // names in sync with the Dart entrypoints (main_<flavor>.dart) and the
+    // --flavor argument.
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            manifestPlaceholders["appName"] = "MagicLab DEV"
+        }
+        create("staging") {
+            dimension = "env"
+            applicationIdSuffix = ".staging"
+            manifestPlaceholders["appName"] = "MagicLab Beta"
+        }
+        create("prod") {
+            dimension = "env"
+            manifestPlaceholders["appName"] = "MagicLab"
+        }
     }
 
     buildTypes {

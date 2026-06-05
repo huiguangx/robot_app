@@ -1,4 +1,4 @@
-package com.example.my_app
+package com.magiclab.robot
 
 import io.flutter.embedding.android.FlutterActivity
 
