@@ -8,6 +8,45 @@
 
 ---
 
+## `066ca9a` 多环境第二批：flavor (dev / staging / prod)
+
+**目标**：把单一构建拆成测试/体验营/正式三个环境，三个包能在同一台手机并存，
+为上线和分发做准备。
+
+**为什么**：原本只有一个包(占位包名 `com.example.my_app`)，无法在同一台手机
+并存对比，也无法一眼区分测试包和正式包——存在把连着测试机的包当正式版发出去的
+风险。三个环境的差异仅限**包名 / 角标 / 日志与上报开关**；后端始终是机器人裸 IP，
+经 `EndpointResolver` 解析，不随 flavor 变化。
+
+**正式包名**：`com.magiclab.robot`(测试 `.dev`、体验营 `.staging`)。
+
+**做了什么**：
+- `lib/config/app_environment.dart` —— `Flavor` 枚举 + `AppConfig`
+  (appName / bannerLabel / verboseLogging / crashReportingEnabled)，dev/staging/prod
+  三个 const 实例；全局 `appConfig`(未 bootstrap 时回退 dev，保证 widget 测试可直接 pump)。
+- `lib/bootstrap.dart` —— 从原 `main.dart` 抽出的统一启动体，接收 `AppConfig`，
+  按 config 设日志级别(`AppLog.setVerbose`)，崩溃钩子照旧(Sentry 就绪后按
+  `crashReportingEnabled` 分流)。
+- `lib/main_dev.dart` / `main_staging.dart` / `main_prod.dart` —— 三个入口各
+  `bootstrap(AppConfig.x)`；`main.dart` 退化为默认 dev 入口(裸 run / 工具链用)。
+- `lib/app.dart` `_FlavorBanner` —— 非 prod 显示 DEV/BETA 角标。
+- `android/app/build.gradle.kts` —— 包名改 `com.magiclab.robot`，加
+  `flavorDimensions("env")` + 三个 productFlavor(各 `applicationIdSuffix` +
+  `manifestPlaceholders["appName"]`)；manifest `android:label="${appName}"`。
+- MainActivity.kt 包名与目录从 `com/example/my_app` 迁到 `com/magiclab/robot`。
+- 文档 `docs/flavors.md`(含 iOS 在 Xcode 手动配置的 5 步)，更新 CLAUDE.md 命令段。
+
+**iOS 未做**：iOS 无原生 flavor，需在 Mac 用 Xcode 配 build configuration + scheme +
+bundle id，步骤已写入 `docs/flavors.md`。当前 `com.example.myApp` 占位仍在
+`project.pbxproj`。
+
+**验证**：`flutter analyze` 无 issue；`flutter test` 19 passed(同一预存 login
+渲染失败无关)；`flutter build apk --flavor dev` 与 `--flavor prod` 均成功，合并
+manifest 确认 applicationId 分别为 `com.magiclab.robot.dev` 与 `com.magiclab.robot`
+(证明可并存)。
+
+---
+
 ## `d0c19c4` 可观测性第一批：结构化日志 + 崩溃上报预留接口
 
 **目标**：为上线做准备，补齐"现场黑匣子"——日志记录过程、崩溃上报抓事故现场。
