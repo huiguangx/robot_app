@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Conventions
+
+- **Git commit messages: 用中文写** — 团队成员都是中文母语者，提交历史用中文更便于审阅。代码注释、变量名、文档保持英文。
+
 ## Commands
 
 - `flutter pub get` — fetch dependencies

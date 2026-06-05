@@ -104,19 +104,25 @@ class JoystickBasePainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
 
-    // Outer dish.
+    // Outer dish — semi-transparent so the scene shows through.
     canvas.drawCircle(
       c,
       r,
       Paint()
         ..shader = RadialGradient(
           colors: isDark
-              ? const [Color(0xFF2A2C33), Color(0xFF15161B)]
-              : const [Color(0xFFF2F3F7), Color(0xFFC9CCD4)],
+              ? [
+                  const Color(0xFF2A2C33).withValues(alpha: 0.12),
+                  const Color(0xFF15161B).withValues(alpha: 0.18),
+                ]
+              : [
+                  const Color(0xFFF2F3F7).withValues(alpha: 0.12),
+                  const Color(0xFFC9CCD4).withValues(alpha: 0.18),
+                ],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
 
-    // Subtle outer ring.
+    // Outer ring — slightly stronger so the dish edge stays readable.
     canvas.drawCircle(
       c,
       r - 1.5,
@@ -124,7 +130,7 @@ class JoystickBasePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..color = isDark
-            ? Colors.white.withValues(alpha: 0.06)
+            ? Colors.white.withValues(alpha: 0.25)
             : Colors.white.withValues(alpha: 0.6),
     );
 
@@ -135,7 +141,7 @@ class JoystickBasePainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.black.withValues(alpha: 0.25),
+        ..color = Colors.white.withValues(alpha: 0.18),
     );
 
     // Direction tick triangles, centered around inner well edge.
@@ -185,16 +191,16 @@ class JoystickStickPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
 
-    // Drop shadow.
+    // Drop shadow — lighter so it's not too heavy.
     canvas.drawCircle(
       c.translate(0, 3),
       r,
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.45)
+        ..color = Colors.black.withValues(alpha: 0.35)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
     );
 
-    // Main cap.
+    // Main cap — semi-transparent gradient.
     canvas.drawCircle(
       c,
       r,
@@ -203,22 +209,15 @@ class JoystickStickPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: isDark
-              ? const [Color(0xFF4A4E5A), Color(0xFF1E2026)]
-              : const [Color(0xFF5A5F6E), Color(0xFF2C2F38)],
+              ? [
+                  const Color(0xFF4A4E5A).withValues(alpha: 0.5),
+                  const Color(0xFF1E2026).withValues(alpha: 0.65),
+                ]
+              : [
+                  const Color(0xFF5A5F6E).withValues(alpha: 0.5),
+                  const Color(0xFF2C2F38).withValues(alpha: 0.65),
+                ],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
-    );
-
-    // Top gloss.
-    canvas.drawArc(
-      Rect.fromCircle(center: c.translate(0, -r * 0.18), radius: r * 0.78),
-      3.7,
-      1.7,
-      false,
-      Paint()
-        ..color = Colors.white.withValues(alpha: 0.32)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.18
-        ..strokeCap = StrokeCap.round,
     );
 
     // Inner ring.
@@ -228,14 +227,14 @@ class JoystickStickPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.black.withValues(alpha: 0.4),
+        ..color = Colors.black.withValues(alpha: 0.35),
     );
 
     // Center pip.
     canvas.drawCircle(
       c,
       r * 0.18,
-      Paint()..color = Colors.white.withValues(alpha: 0.08),
+      Paint()..color = Colors.white.withValues(alpha: 0.12),
     );
   }
 

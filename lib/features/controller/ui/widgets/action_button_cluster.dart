@@ -22,6 +22,10 @@ class ActionButtonCluster extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final btnSize = size * 0.30;
+    // Distance from dish center to each button center. 0.30 leaves a small
+    // breathing margin from the dish edge (~0.05·size) and a comfortable
+    // gap between neighbouring buttons (~0.12·size on the diagonals).
+    final ringRadius = size * 0.30;
 
     String label(ActionButton b) => switch (b) {
           ActionButton.eStop => l10n.actionEStop,
@@ -37,22 +41,24 @@ class ActionButtonCluster extends StatelessWidget {
           ActionButton.photo => Icons.photo_camera,
         };
 
-    // Xbox face-button colors: Y yellow (top), B red (right),
-    // A green (bottom), X blue (left).
-    Color color(ActionButton b) => switch (b) {
-          ActionButton.light => const Color(0xFFEFC72E), // Y, top
-          ActionButton.eStop => const Color(0xFFE8443B), // B, right
-          ActionButton.photo => const Color(0xFF3CCB4E), // A, bottom
-          ActionButton.horn => const Color(0xFF2D8BF0),  // X, left
-        };
+    // Single neutral tone — function is conveyed by the icon, not color.
+    const buttonTint = Color(0xFF2A2C33);
 
     Widget button(ActionButton b) => ActionButtonWidget(
           icon: icon(b),
           label: label(b),
-          color: color(b),
+          color: buttonTint,
           size: btnSize,
           pressed: flashing == b,
           onPressed: () => onTap(b),
+        );
+
+    Widget placed(double dx, double dy, Widget child) => Positioned(
+          left: size / 2 + dx - btnSize / 2,
+          top: size / 2 + dy - btnSize / 2,
+          width: btnSize,
+          height: btnSize,
+          child: child,
         );
 
     return SizedBox(
@@ -61,11 +67,10 @@ class ActionButtonCluster extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(child: CustomPaint(painter: _DishPainter(isDark: isDark))),
-          // ABXY diamond: Y top, B right, A bottom, X left.
-          Align(alignment: const Alignment(0, -0.62), child: button(ActionButton.light)),
-          Align(alignment: const Alignment(0.62, 0), child: button(ActionButton.eStop)),
-          Align(alignment: const Alignment(0, 0.62), child: button(ActionButton.photo)),
-          Align(alignment: const Alignment(-0.62, 0), child: button(ActionButton.horn)),
+          placed(0, -ringRadius, button(ActionButton.light)),
+          placed(ringRadius, 0, button(ActionButton.eStop)),
+          placed(0, ringRadius, button(ActionButton.photo)),
+          placed(-ringRadius, 0, button(ActionButton.horn)),
         ],
       ),
     );
@@ -80,14 +85,21 @@ class _DishPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
+    // Match joystick dish transparency.
     canvas.drawCircle(
       c,
       r,
       Paint()
         ..shader = RadialGradient(
           colors: isDark
-              ? const [Color(0xFF2A2C33), Color(0xFF15161B)]
-              : const [Color(0xFFF2F3F7), Color(0xFFC9CCD4)],
+              ? [
+                  const Color(0xFF2A2C33).withValues(alpha: 0.12),
+                  const Color(0xFF15161B).withValues(alpha: 0.18),
+                ]
+              : [
+                  const Color(0xFFF2F3F7).withValues(alpha: 0.12),
+                  const Color(0xFFC9CCD4).withValues(alpha: 0.18),
+                ],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
     canvas.drawCircle(
@@ -97,7 +109,7 @@ class _DishPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
         ..color = isDark
-            ? Colors.white.withValues(alpha: 0.06)
+            ? Colors.white.withValues(alpha: 0.25)
             : Colors.white.withValues(alpha: 0.6),
     );
   }

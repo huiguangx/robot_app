@@ -73,19 +73,16 @@ class _ActionButtonPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
 
+    // Subtle shadow.
     canvas.drawCircle(
       c.translate(0, 2.5),
       r,
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.4)
+        ..color = Colors.black.withValues(alpha: 0.25)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
     );
 
-    final hsl = HSLColor.fromColor(color);
-    final top =
-        hsl.withLightness((hsl.lightness + 0.18).clamp(0.0, 1.0)).toColor();
-    final bot =
-        hsl.withLightness((hsl.lightness - 0.12).clamp(0.0, 1.0)).toColor();
+    // Single neutral gradient, semi-transparent.
     canvas.drawCircle(
       c,
       r,
@@ -93,29 +90,21 @@ class _ActionButtonPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [top, bot],
+          colors: [
+            color.withValues(alpha: 0.25),
+            color.withValues(alpha: 0.35),
+          ],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
 
-    canvas.drawArc(
-      Rect.fromCircle(center: c.translate(0, -r * 0.18), radius: r * 0.78),
-      3.7,
-      1.7,
-      false,
-      Paint()
-        ..color = Colors.white.withValues(alpha: pressed ? 0.18 : 0.32)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = r * 0.18
-        ..strokeCap = StrokeCap.round,
-    );
-
+    // Outline.
     canvas.drawCircle(
       c,
       r - 1,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.black.withValues(alpha: 0.25),
+        ..color = Colors.white.withValues(alpha: pressed ? 0.55 : 0.35),
     );
   }
 

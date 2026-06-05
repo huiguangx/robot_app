@@ -41,12 +41,14 @@ class _ControllerBodyState extends State<_ControllerBody>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
   }
 
@@ -108,45 +110,60 @@ class _ControllerBodyState extends State<_ControllerBody>
       },
       child: Scaffold(
         backgroundColor: const Color(0xFF0E1014),
-        body: SafeArea(
-          child: Stack(
-            children: [
-              const Positioned.fill(child: _BackdropGrid()),
-              if (!_exiting)
-                Positioned.fill(
-                  child: OrientationBuilder(
-                    builder: (context, orientation) =>
-                        orientation == Orientation.landscape
-                            ? const _LandscapeLayout()
-                            : const _PortraitLayout(),
-                  ),
+        // Allow background + joystick to extend behind status / nav bars.
+        extendBody: true,
+        extendBodyBehindAppBar: true,
+        body: Stack(
+          children: [
+            // Backdrop + test pattern fill the entire screen, including
+            // any cutouts and system bar areas.
+            const Positioned.fill(child: _BackdropGrid()),
+            // TODO: replace with WebRTC video feed. Test pattern lets us
+            // verify joystick / button transparency until the feed lands.
+            const Positioned.fill(child: _TestPattern()),
+            if (!_exiting)
+              Positioned.fill(
+                child: OrientationBuilder(
+                  builder: (context, orientation) =>
+                      orientation == Orientation.landscape
+                          ? const _LandscapeLayout()
+                          : const _PortraitLayout(),
                 ),
-              if (!_exiting)
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: IconButton(
-                    tooltip: l10n.controllerTitle,
-                    icon: const Icon(Icons.arrow_back, color: Colors.white70),
-                    onPressed: _exit,
-                  ),
-                ),
-              if (!_exiting)
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Builder(
-                    builder: (ctx) => IconButton(
-                      tooltip: l10n.controllerRotate,
-                      icon: const Icon(Icons.screen_rotation,
-                          color: Colors.white70),
-                      onPressed: () =>
-                          _toggleOrientation(MediaQuery.of(ctx).orientation),
+              ),
+            if (!_exiting)
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: IconButton(
+                      tooltip: l10n.controllerTitle,
+                      icon:
+                          const Icon(Icons.arrow_back, color: Colors.white70),
+                      onPressed: _exit,
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+            if (!_exiting)
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Builder(
+                      builder: (ctx) => IconButton(
+                        tooltip: l10n.controllerRotate,
+                        icon: const Icon(Icons.screen_rotation,
+                            color: Colors.white70),
+                        onPressed: () => _toggleOrientation(
+                            MediaQuery.of(ctx).orientation),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -171,6 +188,65 @@ class _BackdropGrid extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Temporary stand-in for the live WebRTC video feed. Lets us eyeball
+/// whether the joystick / buttons are actually transparent before the
+/// real feed is wired up. Remove once WebRTC lands.
+class _TestPattern extends StatelessWidget {
+  const _TestPattern();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(painter: _TestPatternPainter());
+  }
+}
+
+class _TestPatternPainter extends CustomPainter {
+  static const _palette = [
+    Color(0xFFE8443B),
+    Color(0xFFEFC72E),
+    Color(0xFF3CCB4E),
+    Color(0xFF2D8BF0),
+    Color(0xFF9B5DE5),
+    Color(0xFFFF6FB5),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const cell = 80.0;
+    final cols = (size.width / cell).ceil();
+    final rows = (size.height / cell).ceil();
+    final paint = Paint();
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) {
+        paint.color = _palette[(x + y) % _palette.length].withValues(alpha: 0.55);
+        canvas.drawRect(
+          Rect.fromLTWH(x * cell, y * cell, cell, cell),
+          paint,
+        );
+      }
+    }
+    final tp = TextPainter(
+      text: const TextSpan(
+        text: 'TEST PATTERN — webrtc placeholder',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(
+      canvas,
+      Offset((size.width - tp.width) / 2, size.height / 2 - tp.height / 2),
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _TestPatternPainter oldDelegate) => false;
 }
 
 class _StatusBar extends StatelessWidget {
@@ -246,37 +322,41 @@ class _LandscapeLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ControllerViewModel>();
+    final padding = MediaQuery.paddingOf(context);
     return LayoutBuilder(builder: (context, c) {
-      const edge = 24.0;
-      const gap = 16.0;
-      const maxPad = 260.0;
-      final byHeight = c.maxHeight - 96;
-      final byWidth = (c.maxWidth - edge * 2 - gap) / 2;
+      const baseEdge = 24.0;
+      const baseBottom = 24.0;
+      // Symmetric insets: take the larger of left/right system insets so both
+      // sides get the same visual margin (prevents right-side cutout from
+      // pushing only one side inward).
+      final horizontalInset = math.max(padding.left, padding.right);
+      final edgeInset = baseEdge + horizontalInset;
+      final bottomInset = baseBottom + padding.bottom;
+
+      const maxPad = 180.0;
+      final byHeight = c.maxHeight * 0.45;
+      final byWidth = c.maxWidth * 0.28;
       final pad = math.min(maxPad, math.min(byHeight, byWidth));
       return Stack(
         children: [
           const Positioned(top: 12, left: 0, right: 0, child: Center(child: _StatusBar())),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: const EdgeInsets.only(left: edge),
-              child: JoystickPad(
-                size: pad,
-                activeDir: vm.activeDir,
-                onMove: vm.onStickMove,
-                onRelease: vm.onStickRelease,
-              ),
+          Positioned(
+            left: edgeInset,
+            bottom: bottomInset,
+            child: JoystickPad(
+              size: pad,
+              activeDir: vm.activeDir,
+              onMove: vm.onStickMove,
+              onRelease: vm.onStickRelease,
             ),
           ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.only(right: edge),
-              child: ActionButtonCluster(
-                size: pad,
-                flashing: vm.flashing,
-                onTap: vm.tapAction,
-              ),
+          Positioned(
+            right: edgeInset,
+            bottom: bottomInset,
+            child: ActionButtonCluster(
+              size: pad,
+              flashing: vm.flashing,
+              onTap: vm.tapAction,
             ),
           ),
         ],
@@ -291,19 +371,23 @@ class _PortraitLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ControllerViewModel>();
+    final padding = MediaQuery.paddingOf(context);
     return LayoutBuilder(builder: (context, c) {
-      const edge = 16.0;
-      const gap = 12.0;
-      const bottomInset = 24.0;
-      const maxPad = 200.0;
-      final byWidth = (c.maxWidth - edge * 2 - gap) / 2;
-      final byHeight = c.maxHeight * 0.42;
+      const baseEdge = 16.0;
+      const baseBottom = 24.0;
+      final horizontalInset = math.max(padding.left, padding.right);
+      final edgeInset = baseEdge + horizontalInset;
+      final bottomInset = baseBottom + padding.bottom;
+
+      const maxPad = 160.0;
+      final byWidth = c.maxWidth * 0.4;
+      final byHeight = c.maxHeight * 0.32;
       final pad = math.min(maxPad, math.min(byWidth, byHeight));
       return Stack(
         children: [
           const Positioned(top: 12, left: 0, right: 0, child: Center(child: _StatusBar())),
           Positioned(
-            left: edge,
+            left: edgeInset,
             bottom: bottomInset,
             child: JoystickPad(
               size: pad,
@@ -313,7 +397,7 @@ class _PortraitLayout extends StatelessWidget {
             ),
           ),
           Positioned(
-            right: edge,
+            right: edgeInset,
             bottom: bottomInset,
             child: ActionButtonCluster(
               size: pad,
