@@ -43,6 +43,10 @@ dependencies:
   flutter_joystick: ^0.2.2
   flutter_blockly: ^1.6.0
   logger: ^2.7.0
+  # WebRTC 客户端 — 1.1.0+ 已支持 iOS/Android H.265。
+  # 第一阶段只装依赖、配权限，不调用 API；视频流先用 _MockVideoFeed 动画占位，
+  # 等后端提供信令接口后再接入真实流。
+  flutter_webrtc: ^1.4.1
 
 dev_dependencies:
   flutter_test:

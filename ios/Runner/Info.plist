@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>用于机器人视频通话功能</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>用于机器人语音通话功能</string>
 </dict>
 </plist>

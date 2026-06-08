@@ -118,9 +118,10 @@ class _ControllerBodyState extends State<_ControllerBody>
             // Backdrop + test pattern fill the entire screen, including
             // any cutouts and system bar areas.
             const Positioned.fill(child: _BackdropGrid()),
-            // TODO: replace with WebRTC video feed. Test pattern lets us
-            // verify joystick / button transparency until the feed lands.
-            const Positioned.fill(child: _TestPattern()),
+            // TODO(webrtc): 替换为真实视频流。第一阶段用 _MockVideoFeed
+            // 滚动渐变占位，验证手柄半透明叠加效果；接入 WebRTC 后改为
+            // RTCVideoView(_remoteRenderer)。
+            const Positioned.fill(child: _MockVideoFeed()),
             if (!_exiting)
               Positioned.fill(
                 child: OrientationBuilder(
@@ -190,19 +191,55 @@ class _BackdropGrid extends StatelessWidget {
   }
 }
 
-/// Temporary stand-in for the live WebRTC video feed. Lets us eyeball
-/// whether the joystick / buttons are actually transparent before the
-/// real feed is wired up. Remove once WebRTC lands.
-class _TestPattern extends StatelessWidget {
-  const _TestPattern();
+/// 视频流占位 — 模拟 WebRTC 视频帧不停更新。用滚动的渐变色带 + 网格线
+/// 模拟"画面在动"，方便目视确认手柄半透明叠加生效。后端接入 WebRTC 后
+/// 改用 RTCVideoView 替换它。
+class _MockVideoFeed extends StatefulWidget {
+  const _MockVideoFeed();
+
+  @override
+  State<_MockVideoFeed> createState() => _MockVideoFeedState();
+}
+
+class _MockVideoFeedState extends State<_MockVideoFeed>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 6),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(painter: _TestPatternPainter());
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) => CustomPaint(
+          painter: _MockVideoPainter(progress: _controller.value),
+          size: Size.infinite,
+        ),
+      ),
+    );
   }
 }
 
-class _TestPatternPainter extends CustomPainter {
+class _MockVideoPainter extends CustomPainter {
+  _MockVideoPainter({required this.progress});
+
+  final double progress;
+
+  // 模拟视频画面的色卡 — 颜色饱和度比真实摄像头画面高，方便看出手柄透明。
   static const _palette = [
     Color(0xFFE8443B),
     Color(0xFFEFC72E),
@@ -214,39 +251,80 @@ class _TestPatternPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const cell = 80.0;
-    final cols = (size.width / cell).ceil();
-    final rows = (size.height / cell).ceil();
+    // 1) 垂直滚动的渐变色带 — 模拟视频帧持续更新。
+    const stripeHeight = 120.0;
+    final offset = (progress * stripeHeight) % stripeHeight;
+    final stripes = (size.height / stripeHeight).ceil() + 2;
     final paint = Paint();
-    for (var y = 0; y < rows; y++) {
-      for (var x = 0; x < cols; x++) {
-        paint.color = _palette[(x + y) % _palette.length].withValues(alpha: 0.55);
-        canvas.drawRect(
-          Rect.fromLTWH(x * cell, y * cell, cell, cell),
-          paint,
-        );
-      }
+    for (var i = -1; i < stripes; i++) {
+      final top = i * stripeHeight - offset;
+      final colorA = _palette[i.abs() % _palette.length];
+      final colorB = _palette[(i.abs() + 1) % _palette.length];
+      paint.shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          colorA.withValues(alpha: 0.55),
+          colorB.withValues(alpha: 0.55),
+        ],
+      ).createShader(Rect.fromLTWH(0, top, size.width, stripeHeight));
+      canvas.drawRect(
+        Rect.fromLTWH(0, top, size.width, stripeHeight),
+        paint,
+      );
     }
+
+    // 2) 横向时间码网格 — 模拟视频里的固定参考线（像测试卡）。
+    final gridPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.08)
+      ..strokeWidth = 1;
+    const gridStep = 80.0;
+    for (var x = 0.0; x < size.width; x += gridStep) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
+    }
+    for (var y = 0.0; y < size.height; y += gridStep) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    // 3) 中央水印 — 提醒这是占位不是真实视频。
     final tp = TextPainter(
-      text: const TextSpan(
-        text: 'TEST PATTERN — webrtc placeholder',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 1.2,
-        ),
+      text: TextSpan(
+        children: [
+          const TextSpan(
+            text: 'MOCK VIDEO FEED\n',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 2,
+            ),
+          ),
+          TextSpan(
+            text: 'webrtc placeholder · t=${(progress * 6).toStringAsFixed(1)}s',
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 1,
+            ),
+          ),
+        ],
       ),
       textDirection: TextDirection.ltr,
-    )..layout();
+      textAlign: TextAlign.center,
+    )..layout(maxWidth: size.width);
     tp.paint(
       canvas,
-      Offset((size.width - tp.width) / 2, size.height / 2 - tp.height / 2),
+      Offset(
+        (size.width - tp.width) / 2,
+        size.height / 2 - tp.height / 2,
+      ),
     );
   }
 
   @override
-  bool shouldRepaint(covariant _TestPatternPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _MockVideoPainter old) =>
+      old.progress != progress;
 }
 
 class _StatusBar extends StatelessWidget {
