@@ -1,18 +1,25 @@
 import 'package:flutter/foundation.dart';
 
-/// The build flavor. One per environment; selected by the entrypoint
-/// (`lib/main_<flavor>.dart`) and matched by an Android product flavor.
+/// The build flavor (environment dimension). One per environment; selected by
+/// the entrypoint (`lib/main_<device>_<flavor>.dart`) and matched by an
+/// Android product flavor in the `env` dimension.
 enum Flavor { dev, staging, prod }
 
-/// Per-environment configuration, resolved once at startup from the flavor.
+/// Target device form factor. Selected by the entrypoint and matched by an
+/// Android product flavor in the `device` dimension. Phone and pad builds
+/// coexist on a single device thanks to distinct applicationId suffixes.
+enum DeviceTarget { phone, pad }
+
+/// Per-build configuration, resolved once at startup from (flavor × device).
 ///
 /// Holds only cross-cutting, build-time differences — **not** the backend
-/// address. The robot is reached by raw IP via [EndpointResolver] regardless of
-/// flavor, so endpoint selection stays out of here.
+/// address. The robot is reached by raw IP via [EndpointResolver] regardless
+/// of flavor, so endpoint selection stays out of here.
 @immutable
 class AppConfig {
   const AppConfig({
     required this.flavor,
+    required this.device,
     required this.appName,
     required this.bannerLabel,
     required this.verboseLogging,
@@ -20,6 +27,10 @@ class AppConfig {
   });
 
   final Flavor flavor;
+
+  /// Phone vs pad. UI layers branch on this (and/or on screen size) to choose
+  /// the right widget tree; lower layers (gRPC, repos) are device-agnostic.
+  final DeviceTarget device;
 
   /// User-visible app name (also used as the launcher label per flavor).
   final String appName;
@@ -34,35 +45,81 @@ class AppConfig {
   /// crashes don't pollute the dashboard; on for staging/prod.
   final bool crashReportingEnabled;
 
-  static const dev = AppConfig(
+  bool get isPad => device == DeviceTarget.pad;
+
+  // ---------- Phone variants ----------
+
+  static const phoneDev = AppConfig(
     flavor: Flavor.dev,
+    device: DeviceTarget.phone,
     appName: 'MagicLab DEV',
     bannerLabel: 'DEV',
     verboseLogging: true,
     crashReportingEnabled: false,
   );
 
-  static const staging = AppConfig(
+  static const phoneStaging = AppConfig(
     flavor: Flavor.staging,
+    device: DeviceTarget.phone,
     appName: 'MagicLab Beta',
     bannerLabel: 'BETA',
     verboseLogging: true,
     crashReportingEnabled: true,
   );
 
-  static const prod = AppConfig(
+  static const phoneProd = AppConfig(
     flavor: Flavor.prod,
+    device: DeviceTarget.phone,
     appName: 'MagicLab',
     bannerLabel: null,
     verboseLogging: false,
     crashReportingEnabled: true,
   );
+
+  // ---------- Pad variants ----------
+
+  static const padDev = AppConfig(
+    flavor: Flavor.dev,
+    device: DeviceTarget.pad,
+    appName: 'MagicLab Pad DEV',
+    bannerLabel: 'DEV',
+    verboseLogging: true,
+    crashReportingEnabled: false,
+  );
+
+  static const padStaging = AppConfig(
+    flavor: Flavor.staging,
+    device: DeviceTarget.pad,
+    appName: 'MagicLab Pad Beta',
+    bannerLabel: 'BETA',
+    verboseLogging: true,
+    crashReportingEnabled: true,
+  );
+
+  static const padProd = AppConfig(
+    flavor: Flavor.prod,
+    device: DeviceTarget.pad,
+    appName: 'MagicLab Pad',
+    bannerLabel: null,
+    verboseLogging: false,
+    crashReportingEnabled: true,
+  );
+
+  // ---------- Backwards-compat aliases ----------
+  // Older code paths referred to `AppConfig.dev/staging/prod` (phone-only
+  // world). Keep them as aliases so the rename can land in stages without
+  // breaking imports; remove after the device-aware migration is complete.
+
+  static const dev = phoneDev;
+  static const staging = phoneStaging;
+  static const prod = phoneProd;
 }
 
 /// The active config for this run. Set by the entrypoint's `bootstrap(...)`
-/// before the app starts. Falls back to [AppConfig.dev] if read before being
-/// set (e.g. in widget tests that pump a screen directly without bootstrapping).
-AppConfig get appConfig => _appConfig ?? AppConfig.dev;
+/// before the app starts. Falls back to [AppConfig.phoneDev] if read before
+/// being set (e.g. in widget tests that pump a screen directly without
+/// bootstrapping).
+AppConfig get appConfig => _appConfig ?? AppConfig.phoneDev;
 
 AppConfig? _appConfig;
 

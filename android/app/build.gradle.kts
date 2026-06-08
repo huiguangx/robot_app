@@ -22,26 +22,51 @@ android {
         versionName = flutter.versionName
     }
 
-    // One flavor per environment. The suffix lets all three coexist on one
-    // device; manifestPlaceholders["appName"] drives the launcher label
-    // (consumed by android:label in AndroidManifest.xml). Keep these flavor
-    // names in sync with the Dart entrypoints (main_<flavor>.dart) and the
-    // --flavor argument.
-    flavorDimensions += "env"
+    // Two-dimension flavors:
+    //   device × env  →  phone/pad  ×  dev/staging/prod  =  6 variants.
+    //
+    // Gradle concatenates the dimensions (in the order declared below) to form
+    // the variant name Flutter's --flavor expects, e.g. `phoneDev`, `padProd`.
+    // applicationIdSuffix is also concatenated: a pad+dev build resolves to
+    // com.magiclab.robot.pad.dev, so all six variants can coexist on one
+    // device.
+    //
+    // Launcher label is built from two manifest placeholders combined in
+    // AndroidManifest.xml:
+    //   android:label="${appName}${envLabel}"
+    //   - device dimension owns ${appName}: "MagicLab" or "MagicLab Pad"
+    //   - env    dimension owns ${envLabel}: " DEV" / " Beta" / "" (prod)
+    //
+    // Keep these flavor names in sync with the Dart entrypoints
+    // (`main_<device>_<env>.dart`) and the --flavor argument.
+    flavorDimensions += listOf("device", "env")
     productFlavors {
+        // ---- device dimension ----
+        create("phone") {
+            dimension = "device"
+            // No suffix — phone owns the bare applicationId.
+            manifestPlaceholders["appName"] = "MagicLab"
+        }
+        create("pad") {
+            dimension = "device"
+            applicationIdSuffix = ".pad"
+            manifestPlaceholders["appName"] = "MagicLab Pad"
+        }
+
+        // ---- env dimension ----
         create("dev") {
             dimension = "env"
             applicationIdSuffix = ".dev"
-            manifestPlaceholders["appName"] = "MagicLab DEV"
+            manifestPlaceholders["envLabel"] = " DEV"
         }
         create("staging") {
             dimension = "env"
             applicationIdSuffix = ".staging"
-            manifestPlaceholders["appName"] = "MagicLab Beta"
+            manifestPlaceholders["envLabel"] = " Beta"
         }
         create("prod") {
             dimension = "env"
-            manifestPlaceholders["appName"] = "MagicLab"
+            manifestPlaceholders["envLabel"] = ""
         }
     }
 

@@ -2,25 +2,46 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run DEV (测试 · debug)",
+      "name": "Phone DEV (测试 · debug)",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_dev.dart",
-      "args": ["--flavor", "dev"]
+      "program": "lib/main_phone_dev.dart",
+      "args": ["--flavor", "phoneDev"]
     },
     {
-      "name": "Run STAGING (体验营 · release)",
+      "name": "Phone STAGING (体验营 · release)",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_staging.dart",
-      "args": ["--flavor", "staging", "--release"]
+      "program": "lib/main_phone_staging.dart",
+      "args": ["--flavor", "phoneStaging", "--release"]
     },
     {
-      "name": "Run PROD (正式 · release)",
+      "name": "Phone PROD (正式 · release)",
       "request": "launch",
       "type": "dart",
-      "program": "lib/main_prod.dart",
-      "args": ["--flavor", "prod", "--release"]
+      "program": "lib/main_phone_prod.dart",
+      "args": ["--flavor", "phoneProd", "--release"]
+    },
+    {
+      "name": "Pad DEV (测试 · debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_pad_dev.dart",
+      "args": ["--flavor", "padDev"]
+    },
+    {
+      "name": "Pad STAGING (体验营 · release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_pad_staging.dart",
+      "args": ["--flavor", "padStaging", "--release"]
+    },
+    {
+      "name": "Pad PROD (正式 · release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_pad_prod.dart",
+      "args": ["--flavor", "padProd", "--release"]
     }
   ]
 }
