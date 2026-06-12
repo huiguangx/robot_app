@@ -1,24 +1,9 @@
-.PHONY: proto clean test analyze \
+.PHONY: test analyze \
         phone-dev phone-staging phone-prod \
         pad-dev pad-staging pad-prod \
         build-phone-dev build-phone-staging build-phone-prod \
         build-pad-dev build-pad-staging build-pad-prod \
         dev staging prod build-dev build-staging build-prod
-
-PROTO_DIR := proto
-OUT_DIR := lib/generated
-PROTOC_DART := $(HOME)/.pub-cache/bin/protoc-gen-dart
-
-proto:
-	protoc \
-		--plugin=protoc-gen-dart=$(PROTOC_DART) \
-		--dart_out=grpc:$(OUT_DIR) \
-		-I$(PROTO_DIR) \
-		-I/usr/include \
-		$(PROTO_DIR)/*.proto
-
-clean:
-	rm -f $(OUT_DIR)/*.dart
 
 # --- run a flavor (debug) ----------------------------------------------------
 # Pass DEVICE=<id> to target a specific device when several are connected:

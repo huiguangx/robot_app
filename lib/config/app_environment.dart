@@ -13,8 +13,8 @@ enum DeviceTarget { phone, pad }
 /// Per-build configuration, resolved once at startup from (flavor × device).
 ///
 /// Holds only cross-cutting, build-time differences — **not** the backend
-/// address. The robot is reached by raw IP via [EndpointResolver] regardless
-/// of flavor, so endpoint selection stays out of here.
+/// address. The transport layer is being rebuilt on top of WebSockets, and
+/// endpoint selection lives there rather than in flavor config.
 @immutable
 class AppConfig {
   const AppConfig({
@@ -29,7 +29,7 @@ class AppConfig {
   final Flavor flavor;
 
   /// Phone vs pad. UI layers branch on this (and/or on screen size) to choose
-  /// the right widget tree; lower layers (gRPC, repos) are device-agnostic.
+  /// the right widget tree; lower layers (transport, repos) are device-agnostic.
   final DeviceTarget device;
 
   /// User-visible app name (also used as the launcher label per flavor).

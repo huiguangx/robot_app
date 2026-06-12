@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
-import '../../../data/repositories/eame_app.dart';
 import '../../../shared/utils/l10n_extension.dart';
 import '../../../shared/utils/theme_extension.dart';
 import '../../../shared/widgets/language_toggle.dart';
@@ -24,15 +22,10 @@ class HomeScreen extends StatelessWidget {
             ? l10n.homeGreetingAfternoon
             : l10n.homeGreetingEvening;
 
-    // Presence probe for the status dot: EameApp is registered in main.dart
-    // when a backend is configured, absent in pure-UI previews.
-    EameApp? backend;
-    try {
-      backend = context.read<EameApp>();
-    } catch (_) {
-      backend = null;
-    }
-    final isSimulated = backend == null;
+    // Backend transport is being rebuilt on top of WebSockets; until the new
+    // connection layer is wired up, the home screen always renders the
+    // "simulated / offline" status dot.
+    final dotColor = colors.warning;
 
     return Scaffold(
       body: SafeArea(
@@ -84,26 +77,6 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               MoodCard(
-                color: colors.surfaceWarm,
-                onTap: () => context.push('/connectivity'),
-                child: Row(
-                  children: [
-                    Icon(Icons.wifi_tethering_rounded,
-                        color: colors.textStrong, size: 22),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Connectivity test',
-                        style: t.titleMedium
-                            ?.copyWith(color: colors.textStrong),
-                      ),
-                    ),
-                    Icon(Icons.chevron_right_rounded, color: colors.textMuted),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              MoodCard(
                 color: colors.surfaceSoft,
                 child: Row(
                   children: [
@@ -111,13 +84,11 @@ class HomeScreen extends StatelessWidget {
                       width: 10,
                       height: 10,
                       decoration: BoxDecoration(
-                        color: isSimulated ? colors.warning : colors.success,
+                        color: dotColor,
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color:
-                                (isSimulated ? colors.warning : colors.success)
-                                    .withValues(alpha: 0.5),
+                            color: dotColor.withValues(alpha: 0.5),
                             blurRadius: 8,
                           ),
                         ],
@@ -126,9 +97,7 @@ class HomeScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        isSimulated
-                            ? l10n.homeStatusSimulated
-                            : l10n.homeStatusOnline,
+                        l10n.homeStatusSimulated,
                         style: t.bodyMedium
                             ?.copyWith(color: colors.textStrong),
                       ),

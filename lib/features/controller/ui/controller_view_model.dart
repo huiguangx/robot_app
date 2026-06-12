@@ -7,8 +7,9 @@ enum ActionButton { eStop, horn, light, photo }
 /// Pure-UI controller state: tracks the active joystick direction and the
 /// briefly-flashing action button so the view can animate.
 ///
-/// No backend wiring yet — the real robot control (continuous `Rocker` stream
-/// via `MotionRepo`, plus real RPCs for the action buttons) is a separate task.
+/// No backend wiring yet — the real robot control (continuous rocker stream
+/// plus real RPCs for the action buttons) is a separate task and depends on
+/// the new WebSocket transport landing.
 /// Until then the screen drives only its own visuals.
 class ControllerViewModel extends BaseViewModel {
   MoveDirection? _activeDir;
