@@ -518,6 +518,90 @@ abstract class AppLocalizations {
   /// **'Photo'**
   String get actionPhoto;
 
+  /// No description provided for @controllerTabVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get controllerTabVideo;
+
+  /// No description provided for @controllerTabAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get controllerTabAudio;
+
+  /// No description provided for @controllerTabIntercom.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk'**
+  String get controllerTabIntercom;
+
+  /// No description provided for @controllerModeRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive'**
+  String get controllerModeRemote;
+
+  /// No description provided for @controllerModeGuard.
+  ///
+  /// In en, this message translates to:
+  /// **'Guard'**
+  String get controllerModeGuard;
+
+  /// No description provided for @controllerLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency:{ms}ms'**
+  String controllerLatency(int ms);
+
+  /// No description provided for @controllerNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get controllerNetwork;
+
+  /// No description provided for @controllerBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery'**
+  String get controllerBattery;
+
+  /// No description provided for @controllerTtsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type TTS'**
+  String get controllerTtsHint;
+
+  /// No description provided for @controllerHoldToTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to talk'**
+  String get controllerHoldToTalk;
+
+  /// No description provided for @controllerCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get controllerCamera;
+
+  /// No description provided for @controllerMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch mic'**
+  String get controllerMicrophone;
+
+  /// No description provided for @controllerThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get controllerThumbnail;
+
+  /// No description provided for @controllerEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get controllerEmoji;
+
   /// No description provided for @blocksTitle.
   ///
   /// In en, this message translates to:

@@ -7,8 +7,13 @@ import 'package:provider/provider.dart';
 
 import '../../../shared/utils/l10n_extension.dart';
 import 'controller_view_model.dart';
-import 'widgets/action_button_cluster.dart';
+import 'widgets/capture_tab_bar.dart';
+import 'widgets/control_mode_toggle.dart';
+import 'widgets/direction_pad.dart';
+import 'widgets/intercom_bar.dart';
 import 'widgets/joystick_pad.dart';
+import 'widgets/side_tool_stack.dart';
+import 'widgets/status_readout.dart';
 
 class ControllerScreen extends StatelessWidget {
   const ControllerScreen({super.key});
@@ -40,7 +45,11 @@ class _ControllerBodyState extends State<_ControllerBody>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp]);
+    // Figma 是 844×390 横屏 — 进入页面默认锁横屏。
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
 
@@ -63,17 +72,6 @@ class _ControllerBodyState extends State<_ControllerBody>
     _lastSize = size;
   }
 
-  void _toggleOrientation(Orientation current) {
-    SystemChrome.setPreferredOrientations(
-      current == Orientation.portrait
-          ? const [
-              DeviceOrientation.landscapeLeft,
-              DeviceOrientation.landscapeRight,
-            ]
-          : const [DeviceOrientation.portraitUp],
-    );
-  }
-
   Future<void> _exit() async {
     if (_exiting) return;
     final isLandscape =
@@ -94,15 +92,12 @@ class _ControllerBodyState extends State<_ControllerBody>
 
     if (!mounted) return;
     setState(() => _canPop = true);
-    // Let PopScope rebuild with canPop=true before we actually pop.
     await WidgetsBinding.instance.endOfFrame;
     if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
     return PopScope(
       canPop: _canPop,
       onPopInvokedWithResult: (didPop, _) {
@@ -110,58 +105,22 @@ class _ControllerBodyState extends State<_ControllerBody>
       },
       child: Scaffold(
         backgroundColor: const Color(0xFF0E1014),
-        // Allow background + joystick to extend behind status / nav bars.
         extendBody: true,
         extendBodyBehindAppBar: true,
         body: Stack(
           children: [
-            // Backdrop + test pattern fill the entire screen, including
-            // any cutouts and system bar areas.
-            const Positioned.fill(child: _BackdropGrid()),
-            // TODO(webrtc): 替换为真实视频流。第一阶段用 _MockVideoFeed
-            // 滚动渐变占位，验证手柄半透明叠加效果；接入 WebRTC 后改为
-            // RTCVideoView(_remoteRenderer)。
+            // 视频占位 — 由用户要求保留不动。接 WebRTC 后换成 RTCVideoView。
             const Positioned.fill(child: _MockVideoFeed()),
+            // 渐变蒙版 — 让顶部 / 底部的 UI 元素更易读，模仿 Figma 上下两条
+            // 暗化条带（Rectangle 617 + Subtract）。
+            const Positioned.fill(child: IgnorePointer(child: _EdgeShade())),
             if (!_exiting)
               Positioned.fill(
                 child: OrientationBuilder(
                   builder: (context, orientation) =>
                       orientation == Orientation.landscape
-                          ? const _LandscapeLayout()
-                          : const _PortraitLayout(),
-                ),
-              ),
-            if (!_exiting)
-              SafeArea(
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: IconButton(
-                      tooltip: l10n.controllerTitle,
-                      icon:
-                          const Icon(Icons.arrow_back, color: Colors.white70),
-                      onPressed: _exit,
-                    ),
-                  ),
-                ),
-              ),
-            if (!_exiting)
-              SafeArea(
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Builder(
-                      builder: (ctx) => IconButton(
-                        tooltip: l10n.controllerRotate,
-                        icon: const Icon(Icons.screen_rotation,
-                            color: Colors.white70),
-                        onPressed: () => _toggleOrientation(
-                            MediaQuery.of(ctx).orientation),
-                      ),
-                    ),
-                  ),
+                          ? _LandscapeLayout(onExit: _exit)
+                          : _PortraitLayout(onExit: _exit),
                 ),
               ),
           ],
@@ -171,22 +130,204 @@ class _ControllerBodyState extends State<_ControllerBody>
   }
 }
 
-class _BackdropGrid extends StatelessWidget {
-  const _BackdropGrid();
+/// 上下两条暗化渐变 — 让 UI 控件叠在视频上更可读。
+class _EdgeShade extends StatelessWidget {
+  const _EdgeShade();
 
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment.center,
-          radius: 1.1,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0.0, 0.18, 0.82, 1.0],
           colors: [
-            const Color(0xFF1B2030),
-            const Color(0xFF0E1014).withValues(alpha: 1),
+            Colors.black.withValues(alpha: 0.55),
+            Colors.transparent,
+            Colors.transparent,
+            Colors.black.withValues(alpha: 0.55),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// 横屏布局 — Figma 设计稿是 844×390。
+///
+/// 用 baseline 坐标按 Figma 数值摆元素，再用 LayoutBuilder 整体缩放，
+/// 这样不同 pad 尺寸都能保持原版构图。
+class _LandscapeLayout extends StatelessWidget {
+  const _LandscapeLayout({required this.onExit});
+
+  final VoidCallback onExit;
+
+  static const double _designW = 844;
+  static const double _designH = 390;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final vm = context.watch<ControllerViewModel>();
+    final padding = MediaQuery.paddingOf(context);
+
+    return LayoutBuilder(builder: (context, c) {
+      // 取 cover 缩放因子的较小值 — 保证设计稿不被裁，左右多出来的部分留作
+      // safe-area 边距。
+      final scale =
+          math.min(c.maxWidth / _designW, c.maxHeight / _designH);
+
+      // 实际显示尺寸。
+      final w = _designW * scale;
+      final h = _designH * scale;
+      // 居中再考虑横屏 cutout。
+      final dx = (c.maxWidth - w) / 2;
+      final dy = (c.maxHeight - h) / 2;
+      // 防止控件压到刘海 — 至少留 padding.left/right 的 margin。
+      final safeLeft = math.max(dx, padding.left.toDouble());
+      final safeRight = math.max(dx, padding.right.toDouble());
+
+      return Stack(
+        children: [
+          Positioned(
+            left: safeLeft,
+            right: safeRight,
+            top: dy,
+            height: h,
+            child: FittedBox(
+              fit: BoxFit.contain,
+              alignment: Alignment.center,
+              child: SizedBox(
+                width: _designW,
+                height: _designH,
+                child: _DesignCanvas(
+                  vm: vm,
+                  onExit: onExit,
+                  l10n: l10n,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
+  }
+}
+
+/// 把 Figma 上每一个元素按坐标摆到 844×390 画布。
+class _DesignCanvas extends StatelessWidget {
+  const _DesignCanvas({
+    required this.vm,
+    required this.onExit,
+    required this.l10n,
+  });
+
+  final ControllerViewModel vm;
+  final VoidCallback onExit;
+  // 用 dynamic 避免在文件顶部硬引 AppLocalizations 类型；
+  // 调用都用 .controllerXxx 字符串属性。
+  final dynamic l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // 返回按钮 (左上)。Figma id=78:996，位置 (60,12)→pad内坐标。
+        Positioned(
+          left: 16,
+          top: 12,
+          child: BackChip(
+            onTap: onExit,
+            tooltip: l10n.controllerTitle,
+          ),
+        ),
+        // 顶部 capture tab。Figma id=78:1158/1161/1164，从 x=120 起。
+        Positioned(
+          left: 76,
+          top: 12,
+          child: CaptureTabBar(
+            current: vm.captureTab,
+            onSelect: vm.selectTab,
+            labels: {
+              CaptureTab.video: l10n.controllerTabVideo,
+              CaptureTab.audio: l10n.controllerTabAudio,
+              CaptureTab.intercom: l10n.controllerTabIntercom,
+            },
+          ),
+        ),
+        // 顶部中央 mode toggle。Figma id=78:1171，位置 x≈348,y=14。
+        Positioned(
+          left: 348,
+          top: 14,
+          child: ControlModeToggle(
+            current: vm.mode,
+            onSelect: vm.selectMode,
+            remoteLabel: l10n.controllerModeRemote,
+            guardLabel: l10n.controllerModeGuard,
+          ),
+        ),
+        // 顶部右侧状态行。Figma id=78:1167，位置 x=547,y=25。
+        Positioned(
+          left: 547,
+          top: 25,
+          child: StatusReadout(
+            latency: l10n.controllerLatency(vm.latencyMs),
+            network: l10n.controllerNetwork,
+            battery: l10n.controllerBattery,
+          ),
+        ),
+        // 左侧工具列。Figma 起点 x=84,y=85（缩略图最高点）。
+        Positioned(
+          left: 84,
+          top: 85,
+          child: SideToolStack(
+            cameraOn: vm.cameraOn,
+            micOn: vm.micOn,
+            onToggleCamera: vm.toggleCamera,
+            onToggleMic: vm.toggleMic,
+            cameraTooltip: l10n.controllerCamera,
+            micTooltip: l10n.controllerMicrophone,
+            thumbnailTooltip: l10n.controllerThumbnail,
+          ),
+        ),
+        // 左下摇杆。Figma controller_Left frame 居中点 ≈(136,283)，
+        // 实际渲染尺寸 136。
+        Positioned(
+          left: 68,
+          top: 217.5,
+          child: JoystickPad(
+            size: 136,
+            activeDir: vm.activeDir,
+            onMove: vm.onStickMove,
+            onRelease: vm.onStickRelease,
+          ),
+        ),
+        // 右下方向键。Figma dish 起点 (640, 217.5)。DirectionPad 容器会
+        // 在 dish 左 / 上方再扩出 105×100 的空间放 aux 圆，所以 Positioned
+        // 的起点要往上 / 往左移这段距离。
+        Positioned(
+          left: 640 - 105,
+          top: 217.5 - 100,
+          child: DirectionPad(
+            size: 136,
+            activeDir: vm.dpadDir,
+            onDown: vm.onDpadDown,
+            onUp: vm.onDpadUp,
+          ),
+        ),
+        // 底部对讲条。Figma id=78:1188，位置 x=292,y=297。
+        Positioned(
+          left: 292,
+          top: 297,
+          child: IntercomBar(
+            ttsHint: l10n.controllerTtsHint,
+            holdToTalkLabel: l10n.controllerHoldToTalk,
+            emojiTooltip: l10n.controllerEmoji,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -239,7 +380,6 @@ class _MockVideoPainter extends CustomPainter {
 
   final double progress;
 
-  // 模拟视频画面的色卡 — 颜色饱和度比真实摄像头画面高，方便看出手柄透明。
   static const _palette = [
     Color(0xFFE8443B),
     Color(0xFFEFC72E),
@@ -251,7 +391,6 @@ class _MockVideoPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 1) 垂直滚动的渐变色带 — 模拟视频帧持续更新。
     const stripeHeight = 120.0;
     final offset = (progress * stripeHeight) % stripeHeight;
     final stripes = (size.height / stripeHeight).ceil() + 2;
@@ -274,7 +413,6 @@ class _MockVideoPainter extends CustomPainter {
       );
     }
 
-    // 2) 横向时间码网格 — 模拟视频里的固定参考线（像测试卡）。
     final gridPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.08)
       ..strokeWidth = 1;
@@ -286,7 +424,6 @@ class _MockVideoPainter extends CustomPainter {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
     }
 
-    // 3) 中央水印 — 提醒这是占位不是真实视频。
     final tp = TextPainter(
       text: TextSpan(
         children: [
@@ -300,7 +437,8 @@ class _MockVideoPainter extends CustomPainter {
             ),
           ),
           TextSpan(
-            text: 'webrtc placeholder · t=${(progress * 6).toStringAsFixed(1)}s',
+            text:
+                'webrtc placeholder · t=${(progress * 6).toStringAsFixed(1)}s',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.7),
               fontSize: 13,
@@ -327,129 +465,19 @@ class _MockVideoPainter extends CustomPainter {
       old.progress != progress;
 }
 
-class _StatusBar extends StatelessWidget {
-  const _StatusBar();
-
-  @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<ControllerViewModel>();
-    final l10n = context.l10n;
-    final dirText = switch (vm.activeDir) {
-      MoveDirection.up => l10n.dirUp,
-      MoveDirection.down => l10n.dirDown,
-      MoveDirection.left => l10n.dirLeft,
-      MoveDirection.right => l10n.dirRight,
-      null => l10n.controllerStatusIdle,
-    };
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: vm.isSimulated
-                  ? const Color(0xFFEFC72E)
-                  : const Color(0xFF3CCB4E),
-              boxShadow: [
-                BoxShadow(
-                  color: (vm.isSimulated
-                          ? const Color(0xFFEFC72E)
-                          : const Color(0xFF3CCB4E))
-                      .withValues(alpha: 0.6),
-                  blurRadius: 8,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Text(
-            vm.isSimulated ? l10n.controllerStatusOffline : dirText,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.4,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            l10n.controllerSubtitle,
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.55),
-              fontSize: 12,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LandscapeLayout extends StatelessWidget {
-  const _LandscapeLayout();
-
-  @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<ControllerViewModel>();
-    final padding = MediaQuery.paddingOf(context);
-    return LayoutBuilder(builder: (context, c) {
-      const baseEdge = 24.0;
-      const baseBottom = 24.0;
-      // Symmetric insets: take the larger of left/right system insets so both
-      // sides get the same visual margin (prevents right-side cutout from
-      // pushing only one side inward).
-      final horizontalInset = math.max(padding.left, padding.right);
-      final edgeInset = baseEdge + horizontalInset;
-      final bottomInset = baseBottom + padding.bottom;
-
-      const maxPad = 180.0;
-      final byHeight = c.maxHeight * 0.45;
-      final byWidth = c.maxWidth * 0.28;
-      final pad = math.min(maxPad, math.min(byHeight, byWidth));
-      return Stack(
-        children: [
-          const Positioned(top: 12, left: 0, right: 0, child: Center(child: _StatusBar())),
-          Positioned(
-            left: edgeInset,
-            bottom: bottomInset,
-            child: JoystickPad(
-              size: pad,
-              activeDir: vm.activeDir,
-              onMove: vm.onStickMove,
-              onRelease: vm.onStickRelease,
-            ),
-          ),
-          Positioned(
-            right: edgeInset,
-            bottom: bottomInset,
-            child: ActionButtonCluster(
-              size: pad,
-              flashing: vm.flashing,
-              onTap: vm.tapAction,
-            ),
-          ),
-        ],
-      );
-    });
-  }
-}
-
+/// 竖屏 fallback — 设计稿是横屏 pad，竖屏只摆最关键的摇杆 + D-pad
+/// 在底部，让手机用户至少能玩。
 class _PortraitLayout extends StatelessWidget {
-  const _PortraitLayout();
+  const _PortraitLayout({required this.onExit});
+
+  final VoidCallback onExit;
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ControllerViewModel>();
     final padding = MediaQuery.paddingOf(context);
+    final l10n = context.l10n;
+
     return LayoutBuilder(builder: (context, c) {
       const baseEdge = 16.0;
       const baseBottom = 24.0;
@@ -461,9 +489,18 @@ class _PortraitLayout extends StatelessWidget {
       final byWidth = c.maxWidth * 0.4;
       final byHeight = c.maxHeight * 0.32;
       final pad = math.min(maxPad, math.min(byWidth, byHeight));
+
       return Stack(
         children: [
-          const Positioned(top: 12, left: 0, right: 0, child: Center(child: _StatusBar())),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: BackChip(onTap: onExit, tooltip: l10n.controllerTitle),
+              ),
+            ),
+          ),
           Positioned(
             left: edgeInset,
             bottom: bottomInset,
@@ -477,10 +514,11 @@ class _PortraitLayout extends StatelessWidget {
           Positioned(
             right: edgeInset,
             bottom: bottomInset,
-            child: ActionButtonCluster(
+            child: DirectionPad(
               size: pad,
-              flashing: vm.flashing,
-              onTap: vm.tapAction,
+              activeDir: vm.dpadDir,
+              onDown: vm.onDpadDown,
+              onUp: vm.onDpadUp,
             ),
           ),
         ],

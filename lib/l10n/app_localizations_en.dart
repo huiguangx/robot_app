@@ -227,6 +227,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionPhoto => 'Photo';
 
   @override
+  String get controllerTabVideo => 'Video';
+
+  @override
+  String get controllerTabAudio => 'Audio';
+
+  @override
+  String get controllerTabIntercom => 'Talk';
+
+  @override
+  String get controllerModeRemote => 'Drive';
+
+  @override
+  String get controllerModeGuard => 'Guard';
+
+  @override
+  String controllerLatency(int ms) {
+    return 'Latency:${ms}ms';
+  }
+
+  @override
+  String get controllerNetwork => 'Network';
+
+  @override
+  String get controllerBattery => 'Battery';
+
+  @override
+  String get controllerTtsHint => 'Type TTS';
+
+  @override
+  String get controllerHoldToTalk => 'Hold to talk';
+
+  @override
+  String get controllerCamera => 'Switch camera';
+
+  @override
+  String get controllerMicrophone => 'Switch mic';
+
+  @override
+  String get controllerThumbnail => 'Recent';
+
+  @override
+  String get controllerEmoji => 'Emoji';
+
+  @override
   String get blocksTitle => 'Action Editor';
 
   @override

@@ -13,7 +13,6 @@ MoveDirection? bucketFromStick(double x, double y) {
   if (x.abs() > y.abs()) {
     return x > 0 ? MoveDirection.right : MoveDirection.left;
   }
-  // flutter_joystick: y positive = downward on screen
   return y > 0 ? MoveDirection.down : MoveDirection.up;
 }
 
@@ -33,15 +32,15 @@ class JoystickPad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
       width: size,
       height: size,
       child: Joystick(
         period: const Duration(milliseconds: 50),
         includeInitialAnimation: false,
-        base: JoystickBaseWidget(size: size, active: activeDir, isDark: isDark),
-        stick: JoystickStickWidget(size: size * 0.36, isDark: isDark),
+        base: JoystickBaseWidget(size: size, active: activeDir),
+        // Stick 实心黑灰小球。
+        stick: _Stick(size: size * 0.30),
         listener: (d) => onMove(bucketFromStick(d.x, d.y)),
         onStickDragEnd: onRelease,
       ),
@@ -54,119 +53,109 @@ class JoystickBaseWidget extends StatelessWidget {
     super.key,
     required this.size,
     required this.active,
-    required this.isDark,
   });
 
   final double size;
   final MoveDirection? active;
-  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: JoystickBasePainter(active: active, isDark: isDark),
-      ),
+      child: CustomPaint(painter: JoystickBasePainter(active: active)),
     );
   }
 }
 
-class JoystickStickWidget extends StatelessWidget {
-  const JoystickStickWidget({
-    super.key,
-    required this.size,
-    required this.isDark,
-  });
-
-  final double size;
-  final bool isDark;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(painter: JoystickStickPainter(isDark: isDark)),
-    );
-  }
-}
-
+/// Figma 上摇杆是大白玻璃圆 + 内部更亮的圆 + 4 个三角方向标。
 class JoystickBasePainter extends CustomPainter {
-  JoystickBasePainter({required this.active, required this.isDark});
-
+  JoystickBasePainter({required this.active});
   final MoveDirection? active;
-  final bool isDark;
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
 
-    // Outer dish — semi-transparent so the scene shows through.
+    // 1) 外光晕 — Figma 78:1064 用一个 1.8x 的虚化大圆。
+    canvas.drawCircle(
+      c,
+      r * 1.32,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.06)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+    );
+
+    // 2) 外圈 dish — 浅玻璃。
     canvas.drawCircle(
       c,
       r,
       Paint()
-        ..shader = RadialGradient(
-          colors: isDark
-              ? [
-                  const Color(0xFF2A2C33).withValues(alpha: 0.12),
-                  const Color(0xFF15161B).withValues(alpha: 0.18),
-                ]
-              : [
-                  const Color(0xFFF2F3F7).withValues(alpha: 0.12),
-                  const Color(0xFFC9CCD4).withValues(alpha: 0.18),
-                ],
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.22),
+            Colors.white.withValues(alpha: 0.10),
+          ],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
-
-    // Outer ring — slightly stronger so the dish edge stays readable.
     canvas.drawCircle(
       c,
-      r - 1.5,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..color = isDark
-            ? Colors.white.withValues(alpha: 0.25)
-            : Colors.white.withValues(alpha: 0.6),
-    );
-
-    // Inner well — hint that this is recessed.
-    canvas.drawCircle(
-      c,
-      r * 0.66,
+      r - 0.5,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.18),
+        ..color = Colors.white.withValues(alpha: 0.35),
     );
 
-    // Direction tick triangles, centered around inner well edge.
-    final tickRadius = r * 0.86;
-    final accent = const Color(0xFF6CC4FF);
+    // 3) 内圈 — 更亮一点。
+    final innerR = r * 0.78;
+    canvas.drawCircle(
+      c,
+      innerR,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.32),
+            Colors.white.withValues(alpha: 0.18),
+          ],
+        ).createShader(Rect.fromCircle(center: c, radius: innerR)),
+    );
+    canvas.drawCircle(
+      c,
+      innerR - 0.5,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withValues(alpha: 0.50),
+    );
+
+    // 4) 4 个三角方向标 — 紧贴外圈内侧。
+    final tickRadius = r * 0.92;
     void tick(MoveDirection dir, double angleRad) {
       final isActive = active == dir;
-      final glyph = Paint()
+      final p = Paint()
         ..style = PaintingStyle.fill
         ..color = isActive
-            ? accent.withValues(alpha: 0.85)
-            : Colors.white.withValues(alpha: 0.18);
+            ? Colors.white
+            : Colors.white.withValues(alpha: 0.85);
       canvas.save();
       canvas.translate(
         c.dx + tickRadius * math.cos(angleRad),
         c.dy + tickRadius * math.sin(angleRad),
       );
       canvas.rotate(angleRad + math.pi / 2);
-      final t = r * 0.06;
-      final p = Path()
+      final t = r * 0.07;
+      final path = Path()
         ..moveTo(0, -t)
-        ..lineTo(t, t * 0.8)
-        ..lineTo(-t, t * 0.8)
+        ..lineTo(t * 0.95, t * 0.7)
+        ..lineTo(-t * 0.95, t * 0.7)
         ..close();
-      canvas.drawPath(p, glyph);
+      canvas.drawPath(path, p);
       canvas.restore();
     }
 
@@ -178,67 +167,59 @@ class JoystickBasePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant JoystickBasePainter old) =>
-      old.active != active || old.isDark != isDark;
+      old.active != active;
 }
 
-class JoystickStickPainter extends CustomPainter {
-  JoystickStickPainter({required this.isDark});
+/// 实心深色小球，Figma 是中央 33.78×33.78 的实心圆 + 一点高光。
+class _Stick extends StatelessWidget {
+  const _Stick({required this.size});
+  final double size;
 
-  final bool isDark;
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _StickPainter()),
+    );
+  }
+}
 
+class _StickPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
 
-    // Drop shadow — lighter so it's not too heavy.
+    // 阴影。
     canvas.drawCircle(
-      c.translate(0, 3),
+      c.translate(0, 2.5),
       r,
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+        ..color = Colors.black.withValues(alpha: 0.45)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
     );
-
-    // Main cap — semi-transparent gradient.
+    // 实心球 — 深灰带一点蓝。
     canvas.drawCircle(
       c,
       r,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: isDark
-              ? [
-                  const Color(0xFF4A4E5A).withValues(alpha: 0.5),
-                  const Color(0xFF1E2026).withValues(alpha: 0.65),
-                ]
-              : [
-                  const Color(0xFF5A5F6E).withValues(alpha: 0.5),
-                  const Color(0xFF2C2F38).withValues(alpha: 0.65),
-                ],
+        ..shader = const RadialGradient(
+          center: Alignment(-0.3, -0.4),
+          colors: [Color(0xFF52555E), Color(0xFF1F222A)],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
-
-    // Inner ring.
+    // 边线。
     canvas.drawCircle(
       c,
-      r - 1,
+      r - 0.5,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.black.withValues(alpha: 0.35),
-    );
-
-    // Center pip.
-    canvas.drawCircle(
-      c,
-      r * 0.18,
-      Paint()..color = Colors.white.withValues(alpha: 0.12),
+        ..color = Colors.white.withValues(alpha: 0.18),
     );
   }
 
   @override
-  bool shouldRepaint(covariant JoystickStickPainter old) =>
-      old.isDark != isDark;
+  bool shouldRepaint(covariant _StickPainter old) => false;
 }

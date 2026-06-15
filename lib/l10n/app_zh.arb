@@ -69,6 +69,25 @@
   "actionHorn": "喇叭",
   "actionLight": "灯光",
   "actionPhoto": "拍照",
+  "controllerTabVideo": "画面",
+  "controllerTabAudio": "收音",
+  "controllerTabIntercom": "对讲",
+  "controllerModeRemote": "远控",
+  "controllerModeGuard": "守护",
+  "controllerLatency": "延迟:{ms}ms",
+  "@controllerLatency": {
+    "placeholders": {
+      "ms": { "type": "int" }
+    }
+  },
+  "controllerNetwork": "网络状态",
+  "controllerBattery": "电量",
+  "controllerTtsHint": "输入TTS",
+  "controllerHoldToTalk": "按住说话",
+  "controllerCamera": "切换相机",
+  "controllerMicrophone": "切换麦克风",
+  "controllerThumbnail": "近期画面",
+  "controllerEmoji": "表情",
   "blocksTitle": "动作编排",
   "blocksClear": "清空",
   "blocksRun": "运行",

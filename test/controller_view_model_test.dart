@@ -50,18 +50,40 @@ void main() {
       expect(notifications, 0);
     });
 
-    test('tapAction sets the flashing button', () {
+    test('onDpadDown sets dpadDir and onDpadUp clears it', () {
       final vm = ControllerViewModel();
-      vm.tapAction(ActionButton.horn);
-      expect(vm.flashing, ActionButton.horn);
+      vm.onDpadDown(MoveDirection.right);
+      expect(vm.dpadDir, MoveDirection.right);
+      vm.onDpadUp();
+      expect(vm.dpadDir, isNull);
     });
 
-    test('flashing clears after the animation delay', () async {
+    test('selectTab switches capture tab', () {
       final vm = ControllerViewModel();
-      vm.tapAction(ActionButton.light);
-      expect(vm.flashing, ActionButton.light);
-      await Future.delayed(const Duration(milliseconds: 220));
-      expect(vm.flashing, isNull);
+      var notifications = 0;
+      vm.addListener(() => notifications++);
+      expect(vm.captureTab, CaptureTab.video);
+      vm.selectTab(CaptureTab.audio);
+      expect(vm.captureTab, CaptureTab.audio);
+      vm.selectTab(CaptureTab.audio); // no-op
+      expect(notifications, 1);
+    });
+
+    test('selectMode switches between remote and guard', () {
+      final vm = ControllerViewModel();
+      expect(vm.mode, ControlMode.remote);
+      vm.selectMode(ControlMode.guard);
+      expect(vm.mode, ControlMode.guard);
+    });
+
+    test('toggleCamera / toggleMic flip booleans', () {
+      final vm = ControllerViewModel();
+      expect(vm.cameraOn, isTrue);
+      vm.toggleCamera();
+      expect(vm.cameraOn, isFalse);
+      expect(vm.micOn, isTrue);
+      vm.toggleMic();
+      expect(vm.micOn, isFalse);
     });
 
     test('is always simulated until the robot is wired up', () {

@@ -223,6 +223,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionPhoto => '拍照';
 
   @override
+  String get controllerTabVideo => '画面';
+
+  @override
+  String get controllerTabAudio => '收音';
+
+  @override
+  String get controllerTabIntercom => '对讲';
+
+  @override
+  String get controllerModeRemote => '远控';
+
+  @override
+  String get controllerModeGuard => '守护';
+
+  @override
+  String controllerLatency(int ms) {
+    return '延迟:${ms}ms';
+  }
+
+  @override
+  String get controllerNetwork => '网络状态';
+
+  @override
+  String get controllerBattery => '电量';
+
+  @override
+  String get controllerTtsHint => '输入TTS';
+
+  @override
+  String get controllerHoldToTalk => '按住说话';
+
+  @override
+  String get controllerCamera => '切换相机';
+
+  @override
+  String get controllerMicrophone => '切换麦克风';
+
+  @override
+  String get controllerThumbnail => '近期画面';
+
+  @override
+  String get controllerEmoji => '表情';
+
+  @override
   String get blocksTitle => '动作编排';
 
   @override

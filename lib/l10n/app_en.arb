@@ -80,6 +80,25 @@
   "actionHorn": "Horn",
   "actionLight": "Light",
   "actionPhoto": "Photo",
+  "controllerTabVideo": "Video",
+  "controllerTabAudio": "Audio",
+  "controllerTabIntercom": "Talk",
+  "controllerModeRemote": "Drive",
+  "controllerModeGuard": "Guard",
+  "controllerLatency": "Latency:{ms}ms",
+  "@controllerLatency": {
+    "placeholders": {
+      "ms": { "type": "int" }
+    }
+  },
+  "controllerNetwork": "Network",
+  "controllerBattery": "Battery",
+  "controllerTtsHint": "Type TTS",
+  "controllerHoldToTalk": "Hold to talk",
+  "controllerCamera": "Switch camera",
+  "controllerMicrophone": "Switch mic",
+  "controllerThumbnail": "Recent",
+  "controllerEmoji": "Emoji",
   "blocksTitle": "Action Editor",
   "blocksClear": "Clear",
   "blocksRun": "Run",
