@@ -12,6 +12,9 @@
 .swiftpm/
 migrate_working_dir/
 
+# Claude Code 本地配置（每个开发者机器独立）
+.claude/
+
 # IntelliJ related
 *.iml
 *.ipr
