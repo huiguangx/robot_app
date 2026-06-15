@@ -267,6 +267,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get controllerEmoji => '表情';
 
   @override
+  String get controllerTitlePortrait => '运动控制';
+
+  @override
+  String get controllerOpenVideo => '打开画面';
+
+  @override
+  String get controllerCloseVideo => '关闭画面';
+
+  @override
+  String get controllerStand => '站';
+
+  @override
+  String get controllerCrouch => '蹲';
+
+  @override
+  String get controllerTurnLeft => '左转';
+
+  @override
+  String get controllerTurnRight => '右转';
+
+  @override
+  String get controllerStow => '收纳';
+
+  @override
+  String get controllerEStop => '急停';
+
+  @override
+  String get controllerActionLibrary => '动作库';
+
+  @override
+  String get controllerRotateScreen => '旋转屏幕';
+
+  @override
   String get blocksTitle => '动作编排';
 
   @override
@@ -310,4 +343,77 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get blockWait => '等待 %1 毫秒';
+
+  @override
+  String get tabHome => '首页';
+
+  @override
+  String get tabExplore => '探索';
+
+  @override
+  String get tabProfile => '我的';
+
+  @override
+  String get homeRobotName => 'Jona的机器人';
+
+  @override
+  String homeRobotEndurance(int minutes) {
+    return '可续航:${minutes}min';
+  }
+
+  @override
+  String get homeMessages => '消息';
+
+  @override
+  String get homeAvatarPlaceholder => '虚拟形象';
+
+  @override
+  String get homeAvatarGreeting => 'Hi~你好';
+
+  @override
+  String get homeGrowthCompanion => '成长陪伴';
+
+  @override
+  String get homeRemoteGuard => '远程守护';
+
+  @override
+  String get homeMotionControl => '运动控制';
+
+  @override
+  String get homeMoreComing => '更多功能敬请期待~';
+
+  @override
+  String homeBatteryShort(int percent) {
+    return '$percent';
+  }
+
+  @override
+  String get exploreTitle => '探索';
+
+  @override
+  String get exploreSectionCommunity => '社区';
+
+  @override
+  String get exploreSectionTutorial => '教学';
+
+  @override
+  String get exploreSectionMore => '更多功能';
+
+  @override
+  String get exploreFeatureManualTeach => '手动示教';
+
+  @override
+  String get exploreFeatureCodeCat => '编程猫';
+
+  @override
+  String get exploreFeatureMusic => '音乐播放器';
+
+  @override
+  String get exploreFeatureAbc => 'ABC';
+
+  @override
+  String get exploreFeatureAlbum => '我的相册';
+
+  @override
+  String get profileComingSoon => '我的 · 即将到来';
 }

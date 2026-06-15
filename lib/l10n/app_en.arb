@@ -99,6 +99,17 @@
   "controllerMicrophone": "Switch mic",
   "controllerThumbnail": "Recent",
   "controllerEmoji": "Emoji",
+  "controllerTitlePortrait": "Motion Control",
+  "controllerOpenVideo": "Open video",
+  "controllerCloseVideo": "Close video",
+  "controllerStand": "Stand",
+  "controllerCrouch": "Crouch",
+  "controllerTurnLeft": "Turn left",
+  "controllerTurnRight": "Turn right",
+  "controllerStow": "Stow",
+  "controllerEStop": "E-Stop",
+  "controllerActionLibrary": "Actions",
+  "controllerRotateScreen": "Rotate screen",
   "blocksTitle": "Action Editor",
   "blocksClear": "Clear",
   "blocksRun": "Run",
@@ -113,5 +124,38 @@
   "blockTurnLeft": "Turn left %1°",
   "blockTurnRight": "Turn right %1°",
   "blockStop": "Stop",
-  "blockWait": "Wait %1 ms"
+  "blockWait": "Wait %1 ms",
+  "tabHome": "Home",
+  "tabExplore": "Explore",
+  "tabProfile": "Me",
+  "homeRobotName": "Jona's robot",
+  "homeRobotEndurance": "{minutes}min left",
+  "@homeRobotEndurance": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "homeMessages": "Messages",
+  "homeAvatarPlaceholder": "Avatar",
+  "homeAvatarGreeting": "Hi~",
+  "homeGrowthCompanion": "Growth companion",
+  "homeRemoteGuard": "Remote guard",
+  "homeMotionControl": "Motion control",
+  "homeMoreComing": "More coming soon~",
+  "homeBatteryShort": "{percent}",
+  "@homeBatteryShort": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "exploreTitle": "Explore",
+  "exploreSectionCommunity": "Community",
+  "exploreSectionTutorial": "Tutorials",
+  "exploreSectionMore": "More",
+  "exploreFeatureManualTeach": "Manual teach",
+  "exploreFeatureCodeCat": "CodeCat",
+  "exploreFeatureMusic": "Music player",
+  "exploreFeatureAbc": "ABC",
+  "exploreFeatureAlbum": "My album",
+  "profileComingSoon": "Profile · coming soon"
 }

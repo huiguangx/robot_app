@@ -86,6 +86,35 @@ void main() {
       expect(vm.micOn, isFalse);
     });
 
+    test('togglePosture toggles and clears', () {
+      final vm = ControllerViewModel();
+      expect(vm.posture, isNull);
+      vm.togglePosture(Posture.stand);
+      expect(vm.posture, Posture.stand);
+      vm.togglePosture(Posture.crouch);
+      expect(vm.posture, Posture.crouch);
+      vm.togglePosture(Posture.crouch); // re-tap clears
+      expect(vm.posture, isNull);
+    });
+
+    test('toggleVideo / toggleActionLibrary flip booleans', () {
+      final vm = ControllerViewModel();
+      expect(vm.videoOpen, isTrue);
+      vm.toggleVideo();
+      expect(vm.videoOpen, isFalse);
+      expect(vm.actionLibraryOpen, isFalse);
+      vm.toggleActionLibrary();
+      expect(vm.actionLibraryOpen, isTrue);
+    });
+
+    test('triggerEStop arms briefly then clears', () async {
+      final vm = ControllerViewModel();
+      vm.triggerEStop();
+      expect(vm.eStopArmed, isTrue);
+      await Future.delayed(const Duration(milliseconds: 220));
+      expect(vm.eStopArmed, isFalse);
+    });
+
     test('is always simulated until the robot is wired up', () {
       expect(ControllerViewModel().isSimulated, isTrue);
     });

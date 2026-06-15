@@ -1,16 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../shared/widgets/glass_surface.dart';
 import '../controller_view_model.dart';
 
-/// 右下角的 D-pad — 对应 Figma 右 controller_Left frame + Group 1601。
-///
-/// 视觉构成：
-/// 1) 大白玻璃圆 dish (136×136)
-/// 2) 4 个 chevron 紧贴外圈
-/// 3) 内部更亮的圆（径向高光）
-/// 4) 中心 28×28 的白色"复位"按钮
-/// 5) 左上方 3 个 40×40 的辅助玻璃小圆（速度/视角/灯光占位）
+/// Figma v2：方向键。整体白瓷盘 + 4 chevron + 中央按钮，
+/// 左上角散布 3 个浮在外圈的 aux 按钮（看上去像更小的播放/复位/灯泡）。
 class DirectionPad extends StatelessWidget {
   const DirectionPad({
     super.key,
@@ -27,19 +20,15 @@ class DirectionPad extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 设计稿 size=136。aux 圆相对 D-pad 中心的偏移取自 Figma：
-    // 437 (-85,-60), 438 (-103,-14), 439 (-48,-92)。我们以 size/136 缩放。
     final s = size / 136.0;
     const auxSize = 40.0;
     final auxS = auxSize * s;
-    // Stack 的额外左 / 上空间（让 aux 圆能定位到 dish 之外，而不被裁掉）。
     final extraLeft = 105 * s;
     final extraTop = 100 * s;
     final w = size + extraLeft;
     final h = size + extraTop;
 
     Widget aux(double dx, double dy, IconData icon) {
-      // (dx, dy) 是 aux 中心相对 dish 中心的偏移（dx 负值 = 在左侧）。
       final centerX = extraLeft + size / 2;
       final centerY = extraTop + size / 2;
       return Positioned(
@@ -57,7 +46,6 @@ class DirectionPad extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // D-pad 主体 — 锚到右下。
           Positioned(
             left: extraLeft,
             top: extraTop,
@@ -65,9 +53,9 @@ class DirectionPad extends StatelessWidget {
             height: size,
             child: _Dish(activeDir: activeDir, onDown: onDown, onUp: onUp),
           ),
-          aux(-48 * s, -92 * s, Icons.tune_rounded),
+          aux(-48 * s, -92 * s, Icons.play_arrow_rounded),
           aux(-85 * s, -60 * s, Icons.refresh_rounded),
-          aux(-103 * s, -14 * s, Icons.flashlight_on_outlined),
+          aux(-103 * s, -14 * s, Icons.play_arrow_rounded),
         ],
       ),
     );
@@ -92,61 +80,38 @@ class _Dish extends StatelessWidget {
       return Stack(
         alignment: Alignment.center,
         children: [
-          // 外光晕。
-          Positioned.fill(
-            child: CustomPaint(painter: _DishPainter()),
-          ),
-          // 内部亮圆 — 径向高光。
-          Center(
-            child: Container(
-              width: size * 0.78,
-              height: size * 0.78,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.32),
-                    Colors.white.withValues(alpha: 0.18),
-                  ],
-                ),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.50),
-                  width: 1,
-                ),
-              ),
-            ),
-          ),
+          Positioned.fill(child: CustomPaint(painter: _DishPainter())),
           // 4 个 chevron。
-          _arrow(MoveDirection.up, const Alignment(0, -0.86), size,
+          _arrow(MoveDirection.up, const Alignment(0, -0.74), size,
               Icons.keyboard_arrow_up_rounded),
-          _arrow(MoveDirection.right, const Alignment(0.86, 0), size,
+          _arrow(MoveDirection.right, const Alignment(0.74, 0), size,
               Icons.keyboard_arrow_right_rounded),
-          _arrow(MoveDirection.down, const Alignment(0, 0.86), size,
+          _arrow(MoveDirection.down, const Alignment(0, 0.74), size,
               Icons.keyboard_arrow_down_rounded),
-          _arrow(MoveDirection.left, const Alignment(-0.86, 0), size,
+          _arrow(MoveDirection.left, const Alignment(-0.74, 0), size,
               Icons.keyboard_arrow_left_rounded),
-          // 中心圆 — 28×28 白色"复位"按钮。
+          // 中央复位按钮。
           Center(
             child: Container(
               width: size * 0.21,
               height: size * 0.21,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.55),
+                gradient: const RadialGradient(
+                  center: Alignment(-0.3, -0.4),
+                  colors: [Color(0xFFFAFBFC), Color(0xFFD8DBE0)],
+                ),
+                border: Border.all(
+                  color: const Color(0xFFC7CBD2),
+                  width: 1,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.25),
+                    color: Colors.black.withValues(alpha: 0.15),
                     blurRadius: 6,
+                    offset: const Offset(0, 2),
                   ),
                 ],
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.center_focus_strong_rounded,
-                size: size * 0.13,
-                color: Colors.white.withValues(alpha: 0.95),
               ),
             ),
           ),
@@ -174,11 +139,8 @@ class _Dish extends StatelessWidget {
             child: Icon(
               icon,
               size: size * 0.22,
-              color: Colors.white
-                  .withValues(alpha: active ? 1.0 : 0.95),
-              shadows: const [
-                Shadow(color: Colors.black54, blurRadius: 4),
-              ],
+              color: const Color(0xFF1F222A)
+                  .withValues(alpha: active ? 1.0 : 0.65),
             ),
           ),
         ),
@@ -187,31 +149,28 @@ class _Dish extends StatelessWidget {
   }
 }
 
+/// v2 dish — 白瓷盘 + 双层凹槽。
 class _DishPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
-    // 外光晕。
+    // 阴影。
     canvas.drawCircle(
-      c,
-      r * 1.32,
+      c.translate(0, 4),
+      r * 0.96,
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.06)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+        ..color = Colors.black.withValues(alpha: 0.12)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
     );
-    // 外圈 — 浅玻璃。
+    // 主圆。
     canvas.drawCircle(
       c,
       r,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.22),
-            Colors.white.withValues(alpha: 0.10),
-          ],
+        ..shader = const RadialGradient(
+          center: Alignment(-0.2, -0.3),
+          colors: [Color(0xFFFFFFFF), Color(0xFFEEEFF1)],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
     canvas.drawCircle(
@@ -220,8 +179,15 @@ class _DishPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.35),
+        ..color = const Color(0xFFD9DCE0),
     );
+    // 双层凹槽。
+    final groove = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0xFF1F222A).withValues(alpha: 0.10);
+    canvas.drawCircle(c, r * 0.86, groove);
+    canvas.drawCircle(c, r * 0.60, groove);
   }
 
   @override
@@ -234,11 +200,24 @@ class _AuxCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GlassSurface(
-      borderRadius: BorderRadius.circular(40),
-      intensity: GlassIntensity.medium,
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.10),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+        border: Border.all(
+          color: const Color(0xFFE3E5E8),
+          width: 1,
+        ),
+      ),
       child: Center(
-        child: Icon(icon, color: Colors.white, size: 18),
+        child: Icon(icon, size: 18, color: const Color(0xFF1F222A)),
       ),
     );
   }

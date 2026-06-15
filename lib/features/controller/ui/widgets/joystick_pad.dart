@@ -16,6 +16,7 @@ MoveDirection? bucketFromStick(double x, double y) {
   return y > 0 ? MoveDirection.down : MoveDirection.up;
 }
 
+/// Figma v2：摇杆变白瓷质感 — 大白圆 + 双层凹槽 + 4 三角 + 中央实心球。
 class JoystickPad extends StatelessWidget {
   const JoystickPad({
     super.key,
@@ -39,8 +40,7 @@ class JoystickPad extends StatelessWidget {
         period: const Duration(milliseconds: 50),
         includeInitialAnimation: false,
         base: JoystickBaseWidget(size: size, active: activeDir),
-        // Stick 实心黑灰小球。
-        stick: _Stick(size: size * 0.30),
+        stick: _Stick(size: size * 0.26),
         listener: (d) => onMove(bucketFromStick(d.x, d.y)),
         onStickDragEnd: onRelease,
       ),
@@ -68,7 +68,6 @@ class JoystickBaseWidget extends StatelessWidget {
   }
 }
 
-/// Figma 上摇杆是大白玻璃圆 + 内部更亮的圆 + 4 个三角方向标。
 class JoystickBasePainter extends CustomPainter {
   JoystickBasePainter({required this.active});
   final MoveDirection? active;
@@ -78,78 +77,63 @@ class JoystickBasePainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final r = size.width / 2;
 
-    // 1) 外光晕 — Figma 78:1064 用一个 1.8x 的虚化大圆。
+    // 1) 落地阴影 — 让白瓷有质量感。
     canvas.drawCircle(
-      c,
-      r * 1.32,
+      c.translate(0, 4),
+      r * 0.96,
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.06)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+        ..color = Colors.black.withValues(alpha: 0.12)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
     );
 
-    // 2) 外圈 dish — 浅玻璃。
+    // 2) 主体大白圆。
     canvas.drawCircle(
       c,
       r,
       Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.22),
-            Colors.white.withValues(alpha: 0.10),
-          ],
+        ..shader = const RadialGradient(
+          center: Alignment(-0.2, -0.3),
+          colors: [Color(0xFFFFFFFF), Color(0xFFEEEFF1)],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
+
+    // 3) 浅描边。
     canvas.drawCircle(
       c,
       r - 0.5,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.35),
+        ..color = const Color(0xFFD9DCE0),
     );
 
-    // 3) 内圈 — 更亮一点。
-    final innerR = r * 0.78;
-    canvas.drawCircle(
-      c,
-      innerR,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.32),
-            Colors.white.withValues(alpha: 0.18),
-          ],
-        ).createShader(Rect.fromCircle(center: c, radius: innerR)),
-    );
-    canvas.drawCircle(
-      c,
-      innerR - 0.5,
-      Paint()
+    // 4) 双层凹槽 — Figma 里有两条同心环，外环约 0.86 r，内环 0.62 r。
+    void groove(double radius, double w, double alpha) {
+      final p = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.50),
-    );
+        ..strokeWidth = w
+        ..color = const Color(0xFF1F222A).withValues(alpha: alpha);
+      canvas.drawCircle(c, radius, p);
+    }
 
-    // 4) 4 个三角方向标 — 紧贴外圈内侧。
-    final tickRadius = r * 0.92;
+    groove(r * 0.86, 1.2, 0.10);
+    groove(r * 0.60, 1.0, 0.08);
+
+    // 5) 4 个深色三角方向标 — 紧贴外凹槽内侧。
+    final tickRadius = r * 0.74;
     void tick(MoveDirection dir, double angleRad) {
       final isActive = active == dir;
       final p = Paint()
         ..style = PaintingStyle.fill
-        ..color = isActive
-            ? Colors.white
-            : Colors.white.withValues(alpha: 0.85);
+        ..color = const Color(0xFF1F222A)
+            .withValues(alpha: isActive ? 1.0 : 0.55);
       canvas.save();
       canvas.translate(
         c.dx + tickRadius * math.cos(angleRad),
         c.dy + tickRadius * math.sin(angleRad),
       );
       canvas.rotate(angleRad + math.pi / 2);
-      final t = r * 0.07;
+      final t = r * 0.06;
       final path = Path()
         ..moveTo(0, -t)
         ..lineTo(t * 0.95, t * 0.7)
@@ -170,7 +154,7 @@ class JoystickBasePainter extends CustomPainter {
       old.active != active;
 }
 
-/// 实心深色小球，Figma 是中央 33.78×33.78 的实心圆 + 一点高光。
+/// 中央实心球 — Figma v2 里是浅灰球，不是深色的了。
 class _Stick extends StatelessWidget {
   const _Stick({required this.size});
   final double size;
@@ -196,17 +180,17 @@ class _StickPainter extends CustomPainter {
       c.translate(0, 2.5),
       r,
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.45)
+        ..color = Colors.black.withValues(alpha: 0.18)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
     );
-    // 实心球 — 深灰带一点蓝。
+    // 主体 — 浅灰带高光。
     canvas.drawCircle(
       c,
       r,
       Paint()
         ..shader = const RadialGradient(
           center: Alignment(-0.3, -0.4),
-          colors: [Color(0xFF52555E), Color(0xFF1F222A)],
+          colors: [Color(0xFFFAFBFC), Color(0xFFD8DBE0)],
         ).createShader(Rect.fromCircle(center: c, radius: r)),
     );
     // 边线。
@@ -216,7 +200,13 @@ class _StickPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
-        ..color = Colors.white.withValues(alpha: 0.18),
+        ..color = const Color(0xFFC7CBD2),
+    );
+    // 中心小点。
+    canvas.drawCircle(
+      c,
+      r * 0.18,
+      Paint()..color = const Color(0xFF1F222A).withValues(alpha: 0.20),
     );
   }
 

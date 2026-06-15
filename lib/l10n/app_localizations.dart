@@ -602,6 +602,72 @@ abstract class AppLocalizations {
   /// **'Emoji'**
   String get controllerEmoji;
 
+  /// No description provided for @controllerTitlePortrait.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion Control'**
+  String get controllerTitlePortrait;
+
+  /// No description provided for @controllerOpenVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open video'**
+  String get controllerOpenVideo;
+
+  /// No description provided for @controllerCloseVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Close video'**
+  String get controllerCloseVideo;
+
+  /// No description provided for @controllerStand.
+  ///
+  /// In en, this message translates to:
+  /// **'Stand'**
+  String get controllerStand;
+
+  /// No description provided for @controllerCrouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Crouch'**
+  String get controllerCrouch;
+
+  /// No description provided for @controllerTurnLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn left'**
+  String get controllerTurnLeft;
+
+  /// No description provided for @controllerTurnRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn right'**
+  String get controllerTurnRight;
+
+  /// No description provided for @controllerStow.
+  ///
+  /// In en, this message translates to:
+  /// **'Stow'**
+  String get controllerStow;
+
+  /// No description provided for @controllerEStop.
+  ///
+  /// In en, this message translates to:
+  /// **'E-Stop'**
+  String get controllerEStop;
+
+  /// No description provided for @controllerActionLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Actions'**
+  String get controllerActionLibrary;
+
+  /// No description provided for @controllerRotateScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate screen'**
+  String get controllerRotateScreen;
+
   /// No description provided for @blocksTitle.
   ///
   /// In en, this message translates to:
@@ -691,6 +757,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wait %1 ms'**
   String get blockWait;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get tabExplore;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Me'**
+  String get tabProfile;
+
+  /// No description provided for @homeRobotName.
+  ///
+  /// In en, this message translates to:
+  /// **'Jona\'s robot'**
+  String get homeRobotName;
+
+  /// No description provided for @homeRobotEndurance.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes}min left'**
+  String homeRobotEndurance(int minutes);
+
+  /// No description provided for @homeMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get homeMessages;
+
+  /// No description provided for @homeAvatarPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Avatar'**
+  String get homeAvatarPlaceholder;
+
+  /// No description provided for @homeAvatarGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi~'**
+  String get homeAvatarGreeting;
+
+  /// No description provided for @homeGrowthCompanion.
+  ///
+  /// In en, this message translates to:
+  /// **'Growth companion'**
+  String get homeGrowthCompanion;
+
+  /// No description provided for @homeRemoteGuard.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote guard'**
+  String get homeRemoteGuard;
+
+  /// No description provided for @homeMotionControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Motion control'**
+  String get homeMotionControl;
+
+  /// No description provided for @homeMoreComing.
+  ///
+  /// In en, this message translates to:
+  /// **'More coming soon~'**
+  String get homeMoreComing;
+
+  /// No description provided for @homeBatteryShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}'**
+  String homeBatteryShort(int percent);
+
+  /// No description provided for @exploreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get exploreTitle;
+
+  /// No description provided for @exploreSectionCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get exploreSectionCommunity;
+
+  /// No description provided for @exploreSectionTutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'Tutorials'**
+  String get exploreSectionTutorial;
+
+  /// No description provided for @exploreSectionMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get exploreSectionMore;
+
+  /// No description provided for @exploreFeatureManualTeach.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual teach'**
+  String get exploreFeatureManualTeach;
+
+  /// No description provided for @exploreFeatureCodeCat.
+  ///
+  /// In en, this message translates to:
+  /// **'CodeCat'**
+  String get exploreFeatureCodeCat;
+
+  /// No description provided for @exploreFeatureMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music player'**
+  String get exploreFeatureMusic;
+
+  /// No description provided for @exploreFeatureAbc.
+  ///
+  /// In en, this message translates to:
+  /// **'ABC'**
+  String get exploreFeatureAbc;
+
+  /// No description provided for @exploreFeatureAlbum.
+  ///
+  /// In en, this message translates to:
+  /// **'My album'**
+  String get exploreFeatureAlbum;
+
+  /// No description provided for @profileComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile · coming soon'**
+  String get profileComingSoon;
 }
 
 class _AppLocalizationsDelegate

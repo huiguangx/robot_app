@@ -271,6 +271,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get controllerEmoji => 'Emoji';
 
   @override
+  String get controllerTitlePortrait => 'Motion Control';
+
+  @override
+  String get controllerOpenVideo => 'Open video';
+
+  @override
+  String get controllerCloseVideo => 'Close video';
+
+  @override
+  String get controllerStand => 'Stand';
+
+  @override
+  String get controllerCrouch => 'Crouch';
+
+  @override
+  String get controllerTurnLeft => 'Turn left';
+
+  @override
+  String get controllerTurnRight => 'Turn right';
+
+  @override
+  String get controllerStow => 'Stow';
+
+  @override
+  String get controllerEStop => 'E-Stop';
+
+  @override
+  String get controllerActionLibrary => 'Actions';
+
+  @override
+  String get controllerRotateScreen => 'Rotate screen';
+
+  @override
   String get blocksTitle => 'Action Editor';
 
   @override
@@ -314,4 +347,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get blockWait => 'Wait %1 ms';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabExplore => 'Explore';
+
+  @override
+  String get tabProfile => 'Me';
+
+  @override
+  String get homeRobotName => 'Jona\'s robot';
+
+  @override
+  String homeRobotEndurance(int minutes) {
+    return '${minutes}min left';
+  }
+
+  @override
+  String get homeMessages => 'Messages';
+
+  @override
+  String get homeAvatarPlaceholder => 'Avatar';
+
+  @override
+  String get homeAvatarGreeting => 'Hi~';
+
+  @override
+  String get homeGrowthCompanion => 'Growth companion';
+
+  @override
+  String get homeRemoteGuard => 'Remote guard';
+
+  @override
+  String get homeMotionControl => 'Motion control';
+
+  @override
+  String get homeMoreComing => 'More coming soon~';
+
+  @override
+  String homeBatteryShort(int percent) {
+    return '$percent';
+  }
+
+  @override
+  String get exploreTitle => 'Explore';
+
+  @override
+  String get exploreSectionCommunity => 'Community';
+
+  @override
+  String get exploreSectionTutorial => 'Tutorials';
+
+  @override
+  String get exploreSectionMore => 'More';
+
+  @override
+  String get exploreFeatureManualTeach => 'Manual teach';
+
+  @override
+  String get exploreFeatureCodeCat => 'CodeCat';
+
+  @override
+  String get exploreFeatureMusic => 'Music player';
+
+  @override
+  String get exploreFeatureAbc => 'ABC';
+
+  @override
+  String get exploreFeatureAlbum => 'My album';
+
+  @override
+  String get profileComingSoon => 'Profile · coming soon';
 }

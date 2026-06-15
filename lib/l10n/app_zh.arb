@@ -88,6 +88,17 @@
   "controllerMicrophone": "切换麦克风",
   "controllerThumbnail": "近期画面",
   "controllerEmoji": "表情",
+  "controllerTitlePortrait": "运动控制",
+  "controllerOpenVideo": "打开画面",
+  "controllerCloseVideo": "关闭画面",
+  "controllerStand": "站",
+  "controllerCrouch": "蹲",
+  "controllerTurnLeft": "左转",
+  "controllerTurnRight": "右转",
+  "controllerStow": "收纳",
+  "controllerEStop": "急停",
+  "controllerActionLibrary": "动作库",
+  "controllerRotateScreen": "旋转屏幕",
   "blocksTitle": "动作编排",
   "blocksClear": "清空",
   "blocksRun": "运行",
@@ -102,5 +113,38 @@
   "blockTurnLeft": "左转 %1 度",
   "blockTurnRight": "右转 %1 度",
   "blockStop": "停止",
-  "blockWait": "等待 %1 毫秒"
+  "blockWait": "等待 %1 毫秒",
+  "tabHome": "首页",
+  "tabExplore": "探索",
+  "tabProfile": "我的",
+  "homeRobotName": "Jona的机器人",
+  "homeRobotEndurance": "可续航:{minutes}min",
+  "@homeRobotEndurance": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "homeMessages": "消息",
+  "homeAvatarPlaceholder": "虚拟形象",
+  "homeAvatarGreeting": "Hi~你好",
+  "homeGrowthCompanion": "成长陪伴",
+  "homeRemoteGuard": "远程守护",
+  "homeMotionControl": "运动控制",
+  "homeMoreComing": "更多功能敬请期待~",
+  "homeBatteryShort": "{percent}",
+  "@homeBatteryShort": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "exploreTitle": "探索",
+  "exploreSectionCommunity": "社区",
+  "exploreSectionTutorial": "教学",
+  "exploreSectionMore": "更多功能",
+  "exploreFeatureManualTeach": "手动示教",
+  "exploreFeatureCodeCat": "编程猫",
+  "exploreFeatureMusic": "音乐播放器",
+  "exploreFeatureAbc": "ABC",
+  "exploreFeatureAlbum": "我的相册",
+  "profileComingSoon": "我的 · 即将到来"
 }
