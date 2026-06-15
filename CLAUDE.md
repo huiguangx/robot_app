@@ -37,3 +37,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Localization.** Two locales: `en`, `zh`. Access strings via `context.l10n` (extension in `lib/shared/utils/l10n_extension.dart`) which returns `AppLocalizations`. When a model needs to expose localized text without depending on `BuildContext` (e.g. `OnboardingStep`), store `String Function(AppLocalizations)` callbacks instead of raw strings.
 
 **`flutter_architecture_samples/`** is a vendored copy of an external reference repo (Brian Egan's Flutter architecture samples). It is **not** part of this app — do not edit it, run its tests, or treat its patterns as authoritative for this project.
+
+## Figma → Flutter generation rules
+
+When the user shares a Figma link and asks to generate or modify Flutter UI, you have access to the `figma-flutter-mcp` MCP server. Use it to fetch node data, then write Flutter code that conforms to this project's conventions:
+
+**Where files go.**
+- Screens belong in `lib/features/<feature>/ui/<feature>_screen.dart` paired with `lib/features/<feature>/ui/<feature>_view_model.dart`.
+- Reusable sub-widgets go in `lib/features/<feature>/ui/widgets/<name>.dart`. Do not inline a 200-line widget tree in the screen file.
+- Shared design tokens (colors, typography, spacing) live in `lib/shared/theme/` (create the file if it does not yet exist) and are exposed via `Theme.of(context)` or top-level constants. Do not hard-code hex colors or font sizes inside feature code — pull them from the theme.
+
+**View / ViewModel split.**
+- The screen widget is a `StatelessWidget` that wraps the body in a `ChangeNotifierProvider` for its VM, exactly like existing features (`controller`, `bluetooth`, `wifi_setup`).
+- The VM extends `BaseViewModel` and owns all mutable state. Views read it with `context.watch<VM>()`. Do not put business logic, timers, or animation controllers inside the screen widget when the VM can hold them.
+- Stateless rendering of design assets (icons, decorative shapes, mock previews) stays in widgets; use `CustomPainter` for non-trivial vector shapes that the design calls for.
+
+**Strings.**
+- Every user-facing string must be added to `lib/l10n/app_en.arb` and `lib/l10n/app_zh.arb` and read via `context.l10n.<key>`. Do not bake Chinese or English literals into widgets.
+
+**Routing.**
+- A new screen registers itself in `lib/config/routing.dart` (`AppRouter.config`). Navigate with `context.go(...)`, never `Navigator.push` for route-level transitions.
+
+**Theming and tokens.**
+- When the MCP returns a Figma color, font, or spacing token, prefer mapping it to (or extending) `ThemeData` / a `ColorScheme` extension rather than dropping the raw value at the call site.
+- Match the project's existing dark-glass aesthetic: semi-transparent surfaces, white-on-dark text, subtle gradients. The controller screen (`lib/features/controller/ui/`) is the current reference for tone.
+
+**Assets.**
+- Image assets the MCP exports go to `assets/images/<feature>/` and must be declared in `pubspec.yaml` under `flutter.assets`.
+- SVG assets go to `assets/svg/<feature>/`. Add `flutter_svg` to `pubspec.yaml` if it is not already a dependency before referencing them.
+
+**File size and clarity.**
+- Keep individual files under ~300 lines. Split early — multiple small widget files beat one large screen file.
+- Match the surrounding code's idiom: existing features use `final` everywhere, `const` constructors, named parameters, and short doc comments on non-obvious choices.
+
+**What not to do.**
+- Do not introduce a new state-management library (BLoC, Riverpod, GetX). This project uses Provider + `ChangeNotifier`.
+- Do not add a global singleton for a feature's state — wire it through `MultiProvider` in `lib/main.dart` if it must be app-wide.
+- Do not commit generated screenshots, `.fig` exports, or other binary debug artifacts.

@@ -1,160 +1,118 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../shared/theme/cool_theme.dart';
 import '../../../shared/utils/l10n_extension.dart';
 import '../../../shared/utils/theme_extension.dart';
-import '../../../shared/widgets/language_toggle.dart';
-import '../../../shared/widgets/mascot_avatar.dart';
-import '../../../shared/widgets/mood_card.dart';
+import 'widgets/home_action_shape.dart';
+import 'widgets/home_avatar_panel.dart';
+import 'widgets/home_message_button.dart';
+import 'widgets/home_robot_chip.dart';
+import 'widgets/home_status_rail.dart';
 
+/// 首页对应 Figma 109-4653。版式：
+/// - 顶部：左 robot chip + 右 message 圆按钮
+/// - 左侧浮动状态栏（信号 / 蓝牙 / 闪电 / 电量）
+/// - 中央白色"虚拟形象"卡片，叠 Hi 气泡 + 成长陪伴 pill
+/// - 下方两个手绘形状按钮 → /controller, /blocks
+/// - 最底"更多功能敬请期待"
+///
+/// 数据先全是 mock：电量 66 / 信号满 / 蓝牙开。等 transport 层重构完了再绑 VM。
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return CoolThemeScope(child: Builder(builder: _buildBody));
+  }
+
+  Widget _buildBody(BuildContext context) {
     final l10n = context.l10n;
     final colors = context.colors;
     final t = context.textTheme;
-    final hour = DateTime.now().hour;
-    final greeting = hour < 11
-        ? l10n.homeGreetingMorning
-        : hour < 18
-            ? l10n.homeGreetingAfternoon
-            : l10n.homeGreetingEvening;
-
-    // Backend transport is being rebuilt on top of WebSockets; until the new
-    // connection layer is wired up, the home screen always renders the
-    // "simulated / offline" status dot.
-    final dotColor = colors.warning;
 
     return Scaffold(
+      backgroundColor: colors.cream,
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 120),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    greeting,
-                    style: t.labelMedium?.copyWith(
-                      color: colors.textMuted,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const LanguageToggle(),
+                  Expanded(child: HomeRobotChip(name: l10n.homeRobotName)),
+                  const SizedBox(width: 12),
+                  HomeMessageButton(semanticLabel: l10n.homeMessages),
                 ],
               ),
-              const SizedBox(height: 4),
-              Text(l10n.homeMascotPrompt, style: t.displayMedium),
-              const SizedBox(height: 24),
-              const Center(child: MascotAvatar(size: MascotSize.medium)),
+              const SizedBox(height: 6),
+              Padding(
+                padding: const EdgeInsets.only(left: 64),
+                child: Text(
+                  l10n.homeRobotEndurance(87),
+                  style: t.labelMedium?.copyWith(
+                    color: colors.textMuted,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              // 中央 avatar + 左侧 rail。Stack 让 rail 浮起，不占主轴宽度。
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 36),
+                    child: HomeAvatarPanel(
+                      placeholderText: l10n.homeAvatarPlaceholder,
+                      greetingText: l10n.homeAvatarGreeting,
+                      companionText: l10n.homeGrowthCompanion,
+                    ),
+                  ),
+                  const Positioned(
+                    left: 0,
+                    top: 24,
+                    bottom: 60,
+                    child: Center(
+                      child: HomeStatusRail(batteryPercent: 66),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 24),
               Row(
                 children: [
                   Expanded(
-                    child: _ActionTile(
-                      tone: colors.brandSoft,
-                      title: l10n.homeCardController,
-                      hint: l10n.homeCardControllerHint,
-                      icon: Icons.gamepad_rounded,
+                    child: HomeActionShape(
+                      kind: HomeShapeKind.triangle,
+                      label: l10n.homeRemoteGuard,
                       onTap: () => context.push('/controller'),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _ActionTile(
-                      tone: colors.surfaceWarm,
-                      title: l10n.homeCardBlocks,
-                      hint: l10n.homeCardBlocksHint,
-                      icon: Icons.extension_rounded,
+                    child: HomeActionShape(
+                      kind: HomeShapeKind.cloud,
+                      label: l10n.homeMotionControl,
                       onTap: () => context.push('/blocks'),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              MoodCard(
-                color: colors.surfaceSoft,
-                child: Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: dotColor,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: dotColor.withValues(alpha: 0.5),
-                            blurRadius: 8,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        l10n.homeStatusSimulated,
-                        style: t.bodyMedium
-                            ?.copyWith(color: colors.textStrong),
-                      ),
-                    ),
-                  ],
+              Center(
+                child: Text(
+                  l10n.homeMoreComing,
+                  style: t.bodyMedium?.copyWith(
+                    color: colors.textMuted.withValues(alpha: 0.7),
+                  ),
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.tone,
-    required this.title,
-    required this.hint,
-    required this.icon,
-    required this.onTap,
-  });
-  final Color tone;
-  final String title;
-  final String hint;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final t = context.textTheme;
-    return MoodCard(
-      color: tone,
-      onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: colors.cream.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: colors.textStrong, size: 24),
-          ),
-          const SizedBox(height: 18),
-          Text(title, style: t.titleLarge),
-          const SizedBox(height: 4),
-          Text(
-            hint,
-            style: t.bodyMedium?.copyWith(color: colors.textMuted),
-          ),
-        ],
       ),
     );
   }
